@@ -1,0 +1,515 @@
+---
+import { getCategories } from "../lib/webflow";
+import { localBlogImage } from "../lib/blogImage";
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = "/" } = Astro.props;
+const categories = await getCategories();
+const fallbackCategories = [
+  { id: "fb-1", fieldData: { name: "Weight loss", slug: "weight-loss" } },
+  { id: "fb-2", fieldData: { name: "Longevity", slug: "longevity" } },
+  { id: "fb-3", fieldData: { name: "Performance", slug: "performance" } },
+  { id: "fb-4", fieldData: { name: "Rejuvenation", slug: "rejuvenation" } },
+  { id: "fb-5", fieldData: { name: "Sexual wellness", slug: "sexual-wellness" } },
+];
+const categoryItems = await Promise.all(
+  (categories.length > 0 ? categories : fallbackCategories).map(async (item) => {
+    const fd = item.fieldData || {};
+    const imgObj = fd["category-thumbnail"] || fd.image || fd.thumbnail;
+    const remote = imgObj?.url || "";
+    return {
+      ...item,
+      thumb: remote ? await localBlogImage(remote, 160) : "",
+      thumbAlt: imgObj?.alt || fd.name || "",
+    };
+  })
+);
+---
+
+<div
+  data-wf--navbar--variant="base"
+  data-animation="default"
+  data-collapse="medium"
+  data-duration="400"
+  data-easing="ease"
+  data-easing2="ease"
+  role="banner"
+  class="uui-navbar07_component w-nav"
+>
+  <div class="navbar-bg-wrap">
+    <div class="uui-navbar05_container">
+      <a
+        href="/"
+        aria-current={currentPath === "/" ? "page" : undefined}
+        class:list={[
+          "uui-navbar05_logo-link w-nav-brand",
+          { "w--current": currentPath === "/" },
+        ]}
+      >
+        <div class="uui-logo_component-2">
+          <img
+            loading="eager"
+            src="/images/bodyinc-logo.svg"
+            alt="Body Inc"
+            class="uui-logo_logotype-2"
+          />
+        </div>
+      </a>
+      <nav role="navigation" class="uui-navbar05_menu w-nav-menu">
+        <div class="uui-navbar05_menu-left">
+          <div
+            data-delay="300"
+            data-hover="true"
+            class="uui-navbar05_menu-dropdown _2 w-dropdown"
+          >
+            <div class="uui-navbar05_dropdown-toggle w-dropdown-toggle">
+              <div class="nav-text">Medical Treatments</div>
+              <div class="uui-dropdown-icon-2 w-embed">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 7.5L10 12.5L15 7.5"
+                    stroke="currentColor"
+                    stroke-width="1.67"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+            <nav class="uui-navbar05_dropdown-list w-dropdown-list">
+              <div class="uui-navbar05_dropdown-list-iner">
+                <div class="clear-div"></div>
+                <div class="uui-navbar05_dropdown-content w-dyn-list">
+                  <div
+                    role="list"
+                    class="uui-navbar05_dropdown-content-left w-dyn-items"
+                  >
+                    {
+                      categoryItems.map((item) => {
+                        const fd = item.fieldData || {};
+                        const imgUrl = item.thumb;
+                        const imgAlt = item.thumbAlt || fd.name;
+                        return (
+                          <div
+                            role="listitem"
+                            class="uui-navbar05_dropdown-link-list w-dyn-item"
+                          >
+                            <a
+                              href={`/categories/${fd.slug}`}
+                              class="uui-navbar05_dropdown-link w-inline-block"
+                            >
+                              <div class="uui-navbar05_icon-holder">
+                                {imgUrl && (
+                                  <img
+                                    loading="lazy"
+                                    src={imgUrl}
+                                    alt={imgAlt}
+                                    width="80"
+                                    height="80"
+                                    decoding="async"
+                                    class="max-width-full is-height"
+                                  />
+                                )}
+                              </div>
+                              <div class="uui-navbar05_item-right">
+                                <div class="uui-navbar05_item-heading">
+                                  {fd.name}
+                                </div>
+                              </div>
+                            </a>
+                          </div>
+                        );
+                      })
+                    }
+                  </div>
+                </div>
+              </div>
+            </nav>
+          </div>
+          <a href="/medications" class="uui-navbar05_link w-nav-link">
+            Medications
+          </a>
+          <a href="/#what-we-treat" class="uui-navbar05_link w-nav-link">What we treat</a>
+          <a href="/insights" class="uui-navbar05_link w-nav-link">Insights</a>
+          <a href="/contact-us" class="uui-navbar05_link last w-nav-link">
+            Contact Us
+          </a>
+        </div>
+        <div class="uui-navbar05_menu-right moblile">
+          <div class="uui-navbar05_button-wrapper is-nav">
+            <div class="button-wrap">
+              <a
+                data-wf--button--variant="secondary"
+                href="https://patient.bodyinc.com/auth"
+                class="button w-variant-eafdd05e-4dc2-61f7-c0cd-a09500639ec6 w-button"
+              >
+                Login
+              </a>
+              <a
+                data-wf--button--variant="base"
+                href="https://patient.bodyinc.com/onboarding/goal"
+                class="button w-button"
+              >
+                Get started
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="uui-navbar05_menu-right">
+        <div class="uui-navbar05_button-wrapper">
+          <div class="button-wrap">
+            <a
+              data-wf--button--variant="secondary"
+              href="https://patient.bodyinc.com/auth"
+              class="button w-variant-eafdd05e-4dc2-61f7-c0cd-a09500639ec6 w-button"
+            >
+              Login
+            </a>
+            <a
+              data-wf--button--variant="base"
+              href="https://patient.bodyinc.com/onboarding/goal"
+              class="button w-button"
+            >
+              Get started
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="uui-navbar05_menu-button w-nav-button">
+        <div class="menu-icon_component-2">
+          <div class="menu-icon_line-top-2"></div>
+          <div class="menu-icon_line-middle-2">
+            <div class="menu-icon_line-middle-inner-2"></div>
+          </div>
+          <div class="menu-icon_line-bottom-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .uui-dropdown-icon-2 {
+    transition: transform 0.25s ease;
+  }
+  .w-dropdown-toggle.w--open .uui-dropdown-icon-2 {
+    transform: rotate(180deg);
+  }
+  .uui-navbar05_icon-holder {
+    transform: scale(1);
+    transition: transform 0.3s ease;
+  }
+  .uui-navbar05_dropdown-link:hover .uui-navbar05_icon-holder {
+    transform: scale(1.05);
+  }
+  .uui-navbar05_dropdown-link-list:last-child > .uui-navbar05_dropdown-link {
+    border-bottom: 0;
+  }
+  .navbar-bg-wrap:where(.w-variant-27ce91e7-6b4e-fc1c-05b9-37db337dd511) {
+    background-color: #ffffff !important;
+  }
+  .uui-navbar07_component.w-nav {
+    position: fixed !important;
+    top: var(--top-strip-h, 44px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid rgba(17, 27, 45, 0.08);
+    z-index: 999;
+    transition:
+      background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.3s ease;
+  }
+  .uui-navbar07_component.w-nav {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+  .navbar-bg-wrap {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: #ffffff !important;
+    width: 100%;
+    max-width: 80rem;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    box-sizing: border-box;
+  }
+  @media screen and (min-width: 1280px) {
+    .uui-navbar07_component.w-nav {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+  @media screen and (min-width: 1920px) {
+    .navbar-bg-wrap {
+      max-width: 85rem;
+    }
+  }
+  @media screen and (max-width: 991px) {
+    .uui-navbar07_component.w-nav {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+  .uui-navbar07_component.w-nav.nav-scrolled {
+    background: #ffffff !important;
+    box-shadow: 0 4px 20px rgba(17, 27, 45, 0.06);
+  }
+  .uui-navbar07_component.w-nav.nav-scrolled .navbar-bg-wrap {
+    background: #ffffff !important;
+  }
+  .uui-logo_logotype-2 {
+    filter: brightness(0) saturate(100%) invert(11%) sepia(24%) saturate(1340%)
+      hue-rotate(183deg) brightness(93%) contrast(95%);
+  }
+  .uui-navbar05_link,
+  .uui-navbar05_dropdown-toggle,
+  .uui-navbar05_dropdown-toggle .nav-text,
+  .uui-dropdown-icon-2 {
+    color: #111b2d !important;
+  }
+  .uui-navbar05_link:hover,
+  .uui-navbar05_dropdown-toggle:hover,
+  .uui-navbar05_dropdown-toggle:hover .nav-text,
+  .uui-navbar05_dropdown-toggle:hover .uui-dropdown-icon-2 {
+    color: #2f4b7c !important;
+  }
+  .uui-navbar05_button-wrapper .button.w-variant-eafdd05e-4dc2-61f7-c0cd-a09500639ec6 {
+    background-color: transparent !important;
+    color: #111b2d !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .uui-navbar05_button-wrapper .button.w-button:not(.w-variant-eafdd05e-4dc2-61f7-c0cd-a09500639ec6) {
+    background-color: #111b2d !important;
+    color: #ffffff !important;
+    border-radius: 999px !important;
+  }
+  .uui-navbar05_button-wrapper .button.w-button:not(.w-variant-eafdd05e-4dc2-61f7-c0cd-a09500639ec6):hover {
+    background-color: #1e2f4d !important;
+  }
+  .menu-icon_component-2 {
+    position: relative;
+    width: 24px !important;
+    height: auto !important;
+    margin-right: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .menu-icon_line-top-2,
+  .menu-icon_line-middle-2,
+  .menu-icon_line-bottom-2 {
+    display: block !important;
+    width: 24px !important;
+    height: 2px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #111b2d !important;
+    border-radius: 1px;
+    transform-origin: center;
+    transition: transform 0.25s ease, opacity 0.2s ease;
+  }
+  .menu-icon_line-middle-inner-2 {
+    display: none !important;
+  }
+  .w-nav-button.w--open .menu-icon_line-middle-2 {
+    opacity: 0;
+  }
+  .w-nav-button.w--open .menu-icon_line-top-2 {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .w-nav-button.w--open .menu-icon_line-bottom-2 {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  body {
+    padding-top: calc(var(--top-strip-h, 44px) + var(--nav-h, 88px));
+  }
+  body.top-strip-closed {
+    --top-strip-h: 0px;
+  }
+  body.top-strip-closed .uui-navbar07_component.w-nav,
+  body.top-strip-closed .uui-navbar07_component.w-nav.nav-scrolled {
+    top: 0 !important;
+  }
+  .top-header-strip-wrap {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 1001;
+    opacity: 1;
+    visibility: visible;
+    cursor: default;
+    transform: translateY(0);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.4s ease;
+    will-change: opacity, transform;
+  }
+  .top-header-strip-wrap .top-bar-wrap > .icon-wrap,
+  .top-header-strip-wrap .stripe-content {
+    cursor: pointer;
+  }
+  .top-header-strip-wrap.is-hidden {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: translateY(-100%) !important;
+    pointer-events: none !important;
+  }
+  @media (max-width: 991px) {
+    .uui-navbar07_component.w-nav,
+    .uui-navbar07_component.w-nav.nav-scrolled {
+      background: #ffffff !important;
+    }
+    .navbar-bg-wrap {
+      background: #ffffff !important;
+    }
+    .top-header-strip-wrap {
+      position: fixed !important;
+    }
+    .uui-navbar05_menu {
+      background-color: #ffffff !important;
+    }
+    html:has(body.nav-menu-open),
+    body.nav-menu-open {
+      overflow: hidden !important;
+      height: 100%;
+    }
+    .w-nav:has(.w-nav-button.w--open) .uui-navbar05_menu {
+      display: block !important;
+      position: fixed !important;
+      top: var(--nav-menu-top, 0px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      height: calc(100dvh - var(--nav-menu-top, 0px)) !important;
+      overflow: auto !important;
+      z-index: 998;
+    }
+  }
+</style>
+
+<script>
+  window.addEventListener("load", () => {
+    const nav = document.querySelector(".uui-navbar07_component.w-nav") as HTMLElement | null;
+    const topHeaderStrip = document.querySelector(".top-header-strip-wrap") as HTMLElement | null;
+
+    const syncHeaderOffset = () => {
+      const stripH = topHeaderStrip && !document.body.classList.contains("top-strip-closed")
+        ? topHeaderStrip.offsetHeight
+        : 0;
+      const navH = nav ? nav.offsetHeight : 0;
+      document.documentElement.style.setProperty("--top-strip-h", `${stripH}px`);
+      document.documentElement.style.setProperty("--nav-h", `${navH}px`);
+    };
+    syncHeaderOffset();
+    window.addEventListener("resize", syncHeaderOffset);
+
+    if (topHeaderStrip) {
+      const closeButton = topHeaderStrip.querySelector(
+        ".top-bar-wrap > .icon-wrap"
+      );
+      if (closeButton) {
+        closeButton.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (topHeaderStrip.classList.contains("is-hidden")) return;
+          topHeaderStrip.classList.add("is-hidden");
+          document.body.classList.add("top-strip-closed");
+          syncHeaderOffset();
+          setTimeout(() => {
+            (topHeaderStrip as HTMLElement).style.display = "none";
+          }, 450);
+        });
+      }
+    }
+
+    if (nav) {
+      let ticking = false;
+      function updateNav() {
+        ticking = false;
+        if (window.innerWidth <= 991) {
+          nav?.classList.add("nav-scrolled");
+          return;
+        }
+        nav?.classList.toggle("nav-scrolled", window.scrollY > 50);
+      }
+      updateNav();
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateNav);
+          }
+        },
+        { passive: true }
+      );
+      window.addEventListener("resize", updateNav);
+
+      const menu = nav.querySelector(".uui-navbar05_menu");
+      const button = nav.querySelector(".w-nav-button");
+      button?.addEventListener("click", () => {
+        const open = button.classList.toggle("w--open");
+        menu?.classList.toggle("w--open", open);
+        lockMenu();
+      });
+      menu?.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          button?.classList.remove("w--open");
+          menu.classList.remove("w--open");
+          lockMenu();
+        });
+      });
+
+      const dropdown = nav.querySelector(".w-dropdown");
+      const dropdownToggle = dropdown?.querySelector(".w-dropdown-toggle");
+      const dropdownList = dropdown?.querySelector(".w-dropdown-list");
+      const setDropdown = (open: boolean) => {
+        dropdownToggle?.classList.toggle("w--open", open);
+        dropdownList?.classList.toggle("w--open", open);
+      };
+      dropdownToggle?.addEventListener("click", (event) => {
+        event.preventDefault();
+        const open = !dropdownToggle.classList.contains("w--open");
+        setDropdown(open);
+      });
+      const desktopNav = window.matchMedia("(min-width: 992px)");
+      dropdown?.addEventListener("mouseenter", () => {
+        if (desktopNav.matches) setDropdown(true);
+      });
+      dropdown?.addEventListener("mouseleave", () => {
+        if (desktopNav.matches) setDropdown(false);
+      });
+
+      const lockMenu = () => {
+        const open = menu?.classList.contains("w--open") || button?.classList.contains("w--open");
+        document.body.classList.toggle("nav-menu-open", Boolean(open));
+        if (!open) return;
+        const bar = nav.querySelector(".uui-navbar05_container");
+        const bottom = bar?.getBoundingClientRect().bottom ?? 0;
+        document.documentElement.style.setProperty("--nav-menu-top", `${Math.max(bottom, 0)}px`);
+      };
+      const watch = new MutationObserver(lockMenu);
+      if (menu) watch.observe(menu, { attributes: true, attributeFilter: ["class"] });
+      if (button) watch.observe(button, { attributes: true, attributeFilter: ["class"] });
+      lockMenu();
+    }
+  });
+</script>

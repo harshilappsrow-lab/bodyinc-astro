@@ -1,0 +1,397 @@
+---
+const testimonials = [
+  {
+    name: "Debinova",
+    program: "5 Months • GLP-1 Program",
+    beforeImg: "/images/lady_1lady.webp",
+    afterImg: "/images/after-img.webp",
+    quotePrefix:
+      "I was skeptical at first, but Body Inc. exceeded expectations. The personalized plan and weekly check-ins kept me accountable I'm ",
+    quoteHighlight: "down 34 lbs",
+    quoteSuffix: " and feel more energized than in years.",
+  },
+  {
+    name: "Joseph",
+    program: "7 Months • GLP-1 Program",
+    beforeImg: "/images/guy_1guy.webp",
+    afterImg: "/images/after-img_1.webp",
+    quotePrefix: "Body Inc. gave me a clear, guided path. Real support, I ",
+    quoteHighlight: "lost 37 lbs",
+    quoteSuffix: " and finally have habits I can sustain.",
+  },
+  {
+    name: "Michelle",
+    program: "5 Months • GLP-1 Program",
+    beforeImg: "/images/Rectangle-3223.webp",
+    afterImg: "/images/Rectangle-3222.webp",
+    quotePrefix:
+      "Body Inc. made the process simple from day one. With physician guidance and consistent support, I ",
+    quoteHighlight: "lost 30 lbs",
+    quoteSuffix: " and built habits that actually stuck.",
+  },
+];
+---
+
+<section class="testimonials-section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="testimonials-inner">
+        <!-- Centered Header -->
+        <div class="testimonials-header">
+          <div class="section-head-tag">
+            <div>Testimonials</div>
+          </div>
+          <h2 class="heading-style-two testimonials-heading">
+            Health journeys<br />that inspire change.
+          </h2>
+        </div>
+
+        <!-- Swiper Slider -->
+        <div class="swiper testimonial-v2-swiper">
+          <div class="swiper-wrapper">
+            {
+              testimonials.map((item) => (
+                <div class="swiper-slide">
+                  <div class="testimonial-v2-grid">
+                    <!-- Left: Before / After Pair -->
+                    <div class="testimonial-v2-photos">
+                      <div class="testimonial-v2-photo-card">
+                        <img
+                          src={item.beforeImg}
+                          alt={`${item.name} before`}
+                          loading="lazy"
+                          class="testimonial-v2-img"
+                        />
+                      </div>
+                      <div class="testimonial-v2-photo-card">
+                        <img
+                          src={item.afterImg}
+                          alt={`${item.name} after`}
+                          loading="lazy"
+                          class="testimonial-v2-img"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Right: Stars + Quote + Meta -->
+                    <div class="testimonial-v2-content">
+                      <div class="testimonial-v2-stars" aria-label="5 out of 5 stars">
+                        <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                      </div>
+
+                      <p class="testimonial-v2-quote">
+                        {item.quotePrefix}
+                        <span class="testimonial-v2-underline">
+                          {item.quoteHighlight}
+                        </span>
+                        {item.quoteSuffix}
+                      </p>
+
+                      <div class="testimonial-v2-meta">
+                        <div class="testimonial-v2-author-row">
+                          <span class="testimonial-v2-author">{item.name}</span>
+                          <span class="testimonial-v2-verified">✓ Verified</span>
+                        </div>
+                        <p class="testimonial-v2-program">{item.program}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Bottom Segmented Live Progress Bar + Counter -->
+        <div class="testimonial-v2-progress-wrap">
+          <div class="testimonial-v2-segments" role="tablist" aria-label="Testimonial slides">
+            {
+              testimonials.map((_, idx) => (
+                <button
+                  type="button"
+                  class:list={["testimonial-v2-seg", { "is-active": idx === 0 }]}
+                  data-slide-index={idx}
+                  aria-label={`Go to testimonial ${idx + 1}`}
+                >
+                  <span class="testimonial-v2-seg-fill" />
+                </button>
+              ))
+            }
+          </div>
+          <span class="testimonial-v2-counter">
+            1/{testimonials.length}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .testimonials-section {
+    background-color: #ffffff;
+    padding-top: 5.5rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .testimonials-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .testimonials-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .testimonials-heading {
+    color: #111b2d;
+    margin: 0;
+    letter-spacing: -0.025em;
+  }
+
+  .testimonial-v2-swiper {
+    width: 100%;
+    max-width: 68rem;
+  }
+
+  .testimonial-v2-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 3.25rem;
+    align-items: center;
+  }
+
+  .testimonial-v2-photos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .testimonial-v2-photo-card {
+    height: 440px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background-color: #f2f4f5;
+  }
+
+  .testimonial-v2-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .testimonial-v2-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.05rem;
+  }
+
+  .testimonial-v2-stars {
+    display: inline-flex;
+    gap: 0.2rem;
+    color: #e5a319;
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .testimonial-v2-quote {
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #111b2d;
+    margin: 0;
+  }
+
+  .testimonial-v2-underline {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    font-weight: 500;
+  }
+
+  .testimonial-v2-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-top: 0.25rem;
+  }
+
+  .testimonial-v2-author-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .testimonial-v2-author {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #111b2d;
+  }
+
+  .testimonial-v2-verified {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(17, 27, 45, 0.55);
+  }
+
+  .testimonial-v2-program {
+    font-size: 0.8125rem;
+    color: rgba(17, 27, 45, 0.6);
+    margin: 0;
+  }
+
+  /* Bottom Segmented Live Progress Bar */
+  .testimonial-v2-progress-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    width: 100%;
+    max-width: 28rem;
+  }
+
+  .testimonial-v2-segments {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .testimonial-v2-seg {
+    flex: 1;
+    height: 6px;
+    border: none;
+    border-radius: 999px;
+    background-color: #d6e2e4;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    transition: flex 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .testimonial-v2-seg.is-active {
+    flex: 2.2;
+    height: 6px;
+  }
+
+  .testimonial-v2-seg-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background-color: #111b2d;
+    border-radius: 999px;
+  }
+
+  .testimonial-v2-counter {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #111b2d;
+    min-width: 2rem;
+    text-align: right;
+  }
+
+  @media (max-width: 991px) {
+    .testimonial-v2-photo-card {
+      height: 360px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .testimonial-v2-grid {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .testimonial-v2-photo-card {
+      height: 300px;
+    }
+
+    .testimonial-v2-quote {
+      font-size: 1.0625rem;
+    }
+  }
+</style>
+
+<script>
+  const boot = async () => {
+    const [{ default: Swiper }, { Autoplay }] = await Promise.all([
+      import("swiper"),
+      import("swiper/modules"),
+    ]);
+    await import("swiper/css");
+    const container = document.querySelector(".testimonial-v2-swiper");
+    if (!container) return;
+
+    const segments = Array.from(
+      document.querySelectorAll(".testimonial-v2-seg")
+    ) as HTMLElement[];
+    const counter = document.querySelector(".testimonial-v2-counter");
+    const total = segments.length;
+
+    function syncActiveState(activeIndex: number) {
+      segments.forEach((seg, idx) => {
+        seg.classList.toggle("is-active", idx === activeIndex);
+        seg.classList.remove("is-done");
+        const fill = seg.querySelector(".testimonial-v2-seg-fill") as HTMLElement | null;
+        if (fill && idx !== activeIndex) {
+          fill.style.width = "0%";
+        }
+      });
+      if (counter) {
+        counter.textContent = `${activeIndex + 1}/${total}`;
+      }
+    }
+
+    const swiper = new Swiper(container as HTMLElement, {
+      modules: [Autoplay],
+      slidesPerView: 1,
+      spaceBetween: 24,
+      loop: true,
+      speed: 550,
+      autoplay: {
+        delay: 4500,
+        disableOnInteraction: false,
+      },
+      on: {
+        init(sw: any) {
+          syncActiveState(sw.realIndex);
+        },
+        slideChange(sw: any) {
+          syncActiveState(sw.realIndex);
+        },
+        autoplayTimeLeft(sw: any, _time: number, progress: number) {
+          const activeSeg = segments[sw.realIndex];
+          const fill = activeSeg?.querySelector(
+            ".testimonial-v2-seg-fill"
+          ) as HTMLElement | null;
+          if (fill) {
+            const pct = Math.min(100, Math.max(0, (1 - progress) * 100));
+            fill.style.width = `${pct}%`;
+          }
+        },
+      },
+    });
+
+    segments.forEach((seg) => {
+      seg.addEventListener("click", () => {
+        const idx = Number(seg.getAttribute("data-slide-index") || 0);
+        swiper.slideToLoop(idx);
+      });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => boot(), { once: true });
+  } else {
+    boot();
+  }
+</script>

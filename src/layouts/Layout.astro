@@ -1,0 +1,63 @@
+---
+import Header from "../components/Header.astro";
+import TopStrip from "../components/TopStrip.astro";
+import Footer from "../components/Footer.astro";
+import "../styles/site.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  title = "Personalized Online Healthcare for Modern Wellness",
+  description = "Personalized online care for weight management, skin, longevity, performance, recovery and sexual wellness with licensed provider guidance.",
+  currentPath = "/",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta content={description} name="description" />
+    <meta content={title} property="og:title" />
+    <meta content={description} property="og:description" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+
+    <link
+      href="/images/favicon.png"
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      href="/images/favicon-dark.png"
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link href="/images/favicon-48.png" rel="icon" type="image/png" sizes="48x48" />
+    <link
+      href="/images/webclip-180.png"
+      rel="apple-touch-icon"
+      sizes="180x180"
+    />
+    <link href="/images/webclip-192.png" rel="icon" type="image/png" sizes="192x192" />
+    <link href="/images/webclip.png" rel="icon" type="image/png" sizes="512x512" />
+
+    <slot name="head" />
+  </head>
+  <body>
+    <TopStrip />
+    <Header currentPath={currentPath} />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

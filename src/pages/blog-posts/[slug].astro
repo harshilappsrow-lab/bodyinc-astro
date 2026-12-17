@@ -1,0 +1,778 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getBlogPosts, getBlogCategories } from "../../lib/webflow";
+import { localBlogImage } from "../../lib/blogImage";
+
+export async function getStaticPaths() {
+  const [posts, blogCategories] = await Promise.all([
+    getBlogPosts(),
+    getBlogCategories(),
+  ]);
+  const categoryMap = new Map(
+    blogCategories.map((cat) => [cat.id, cat.fieldData?.name || "Wellness"])
+  );
+
+  return Promise.all(
+    posts.map(async (post) => {
+      const fd = post.fieldData || {};
+      return {
+        params: { slug: fd.slug },
+        props: {
+          post,
+          categoryName: (fd.category && categoryMap.get(fd.category)) || "Wellness",
+          related: posts
+            .filter((item) => item.id !== post.id && item.fieldData?.category === fd.category)
+            .slice(0, 3),
+          categoryMap,
+        },
+      };
+    })
+  );
+}
+
+const { post, categoryName, related, categoryMap } = Astro.props;
+const fd = post.fieldData || {};
+
+function formatDate(dateStr?: string | null) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function articleHtml(data: Record<string, unknown>) {
+  const html = Object.values(data)
+    .filter((value): value is string => typeof value === "string" && /<[a-z][\s\S]*>/i.test(value))
+    .sort((a, b) => b.length - a.length)[0];
+  return html ? html.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "") : "";
+}
+
+const imgField = Object.values(fd).find(
+  (value: any) => value && typeof value === "object" && typeof value.url === "string"
+) as { url: string; alt?: string } | undefined;
+const remote = fd["blog-post-image"]?.url || imgField?.url || "";
+const image = remote ? await localBlogImage(remote) : "";
+const imageAlt = fd["blog-post-image"]?.alt || fd.name;
+const date = formatDate(fd["date-2"] || fd.date || post.lastPublished || post.createdOn);
+const author = fd["client-name"] || fd["author-name"] || "Body Inc";
+const summary = fd["blog-summary"] || fd["post-summary"] || fd.summary || "";
+const body = articleHtml(fd);
+
+function decodeText(value: string) {
+  return value
+    .replace(/&#x27;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/&#x2F;/g, "/");
+}
+
+function faqsFromCms(data: Record<string, any>) {
+  const found: { q: string; a: string }[] = [];
+  const visit = (value: any) => {
+    if (!value) return;
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (typeof value !== "object") return;
+    const fields = value.fieldData || value;
+    const question = fields.question || fields["faq-question"] || fields.name;
+    const answer = fields.answer || fields["faq-answer"] || fields["answer-text"];
+    if (typeof question === "string" && typeof answer === "string" && question !== fd.name) {
+      found.push({ q: question, a: answer.replace(/<[^>]+>/g, "").trim() });
+      return;
+    }
+    Object.values(value).forEach(visit);
+  };
+  visit(data);
+  return found;
+}
+
+let faqs = faqsFromCms(fd);
+if (faqs.length === 0 && fd.slug) {
+  try {
+    const live = await fetch(`https://www.bodyinc.com/blog-posts/${fd.slug}`);
+    if (live.ok) {
+      const html = await live.text();
+      faqs = [...html.matchAll(/class="text-size-large text-weight-medium is-letter">([^<]+)<\/div>[\s\S]*?<p class="text-size-small">([^<]+)<\/p>/g)].map((match) => ({
+        q: decodeText(match[1]),
+        a: decodeText(match[2]),
+      }));
+    }
+  } catch {
+    faqs = [];
+  }
+}
+
+const shareUrl = `https://www.bodyinc.com/blog-posts/${fd.slug}`;
+
+const relatedCards = await Promise.all(
+  related.map(async (item) => {
+    const data = item.fieldData || {};
+    const picture = Object.values(data).find(
+      (value: any) => value && typeof value === "object" && typeof value.url === "string"
+    ) as { url: string } | undefined;
+    const src = data["blog-post-image"]?.url || picture?.url || "";
+    const rawDate = data["date-2"] || data.date || item.lastPublished || item.createdOn;
+    return {
+      slug: data.slug,
+      name: data.name,
+      image: src ? await localBlogImage(src, 640) : "",
+      category: (data.category && categoryMap.get(data.category)) || "Wellness",
+      date: formatDate(rawDate),
+      author: data["client-name"] || data["author-name"] || "Body Inc",
+    };
+  })
+);
+---
+
+<Layout title={`${fd.name} | Body Inc`} description={summary || fd.name} currentPath={`/blog-posts/${fd.slug}`}>
+  {image && <link slot="head" rel="preload" as="image" href={image} />}
+  <article class="post-page">
+    <div class="padding-global">
+      <div class="container-large">
+        <div class="padding-section-large">
+        <div class="post-hero">
+          <div class="post-main-hero">
+          <div class="post-left">
+          <span class="post-kicker">Featured article</span>
+          <h1 class="heading-style-two">{fd.name}</h1>
+          {summary && <p class="post-summary">{summary}</p>}
+          </div>
+          <div class="post-share">
+            <p>Social share</p>
+            <a href={shareUrl} data-copy-link aria-label="Copy article link">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7.5 10.5a3.2 3.2 0 0 0 4.8.3l2-2a3.2 3.2 0 0 0-4.5-4.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M10.5 7.5a3.2 3.2 0 0 0-4.8-.3l-2 2a3.2 3.2 0 0 0 4.5 4.5l1.1-1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </a>
+            <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" aria-label="Share on X">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.5 6.8 14.7 1h-1.2L9 6 5.4 1H1.2l5.5 7.8L1.2 15h1.2L7 9.7 10.8 15h4.2L9.5 6.8Zm-1.1 1.3-.6-.8L2.9 1.9h1.9l3.5 4.9.6.8 4.3 6H11.3L8.4 8.1Z"/></svg>
+            </a>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener" aria-label="Share on LinkedIn">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.4 2.2a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0ZM.8 5.2h2.4V15H.8V5.2Zm4 0h2.3v1.3h.1c.3-.6 1.1-1.3 2.3-1.3 2.5 0 3 1.6 3 3.7V15H10V9.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V15H3.8V5.2Z"/></svg>
+            </a>
+          </div>
+          </div>
+          {image && (
+            <div class="blog-detail-img-wrap">
+              <img src={image} alt={imageAlt} width="960" height="480" fetchpriority="high" decoding="async" />
+            </div>
+          )}
+        </div>
+        <div class="post-layout">
+          <div class="post-main">
+            <div class="post-body" set:html={body} />
+            {
+              faqs.length > 0 && (
+                <div class="post-faq">
+                  <h2>Frequently asked questions</h2>
+                  <div class="post-faq-list">
+                    {faqs.map((item) => (
+                      <div class="faq-item">
+                        <button type="button" class="faq-q">
+                          {item.q}
+                          <span aria-hidden="true"></span>
+                        </button>
+                        <div class="faq-a">
+                          <p>{item.a}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
+            }
+          </div>
+          <aside class="post-side">
+            <div class="post-toc">
+              <h2>Table of content</h2>
+              <nav data-toc></nav>
+            </div>
+            <div class="post-cta">
+              <p>Want personalized guidance?</p>
+              <span>Get a custom morning routine plan tailored to your goals and lifestyle.</span>
+              <a href="https://patient.bodyinc.com/onboarding/goal">Start your plan</a>
+            </div>
+          </aside>
+        </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  {
+    relatedCards.length > 0 && (
+      <section class="post-related">
+        <div class="padding-global">
+          <div class="container-large">
+            <div class="padding-section-large">
+            <h2 class="insights-trending-title">More articles</h2>
+            <div class="insights-grid">
+              {relatedCards.map((card) => (
+                <a href={`/blog-posts/${card.slug}`} class="blog-post-wrap is-insights-card">
+                  <div class="blog-post-img-wrap">
+                    <span class="blog-category-pill">{card.category}</span>
+                    {card.image && <img src={card.image} alt="" width="640" height="440" loading="lazy" fetchpriority="low" decoding="async" class="full-img" />}
+                    <div class="blog-link-icon-wrap">
+                      <div class="blog-link-icon">
+                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                          <path d="M24.6182 14L3.61816 14" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                          <path d="M17.6172 7L24.6172 14L17.6172 21" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="blog-post-card-wrap">
+                    <p class="blog-post-date">{card.date}</p>
+                    <h3 class="blog-post-title">{card.name}</h3>
+                    <p class="blog-post-author">By {card.author}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Layout>
+
+<style>
+  .post-page,
+  .post-related {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .post-page {
+    background: #fff;
+    color: #111b2d;
+  }
+
+  .post-hero,
+  .post-main-hero,
+  .post-left,
+  .post-layout,
+  .post-main,
+  .post-faq,
+  .post-side,
+  .post-body {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .post-hero {
+    width: 100%;
+    margin: 0 0 2.5rem;
+  }
+
+  .post-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 50.6875rem;
+  }
+
+
+
+  .post-kicker {
+    display: inline-flex;
+    margin-bottom: 1.25rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid #d5dbe3;
+    border-radius: 999px;
+    color: #111b2d;
+    font-size: 0.875rem;
+    background: #fff;
+  }
+
+  .post-main-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .post-share {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    gap: 0.55rem;
+    margin: 0 0 0.4rem;
+  }
+
+  .post-share p {
+    margin: 0 0.35rem 0 0;
+    color: #5c6b82;
+    font-size: 0.95rem;
+  }
+
+  .post-share a {
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    color: #111b2d;
+    text-decoration: none;
+    border: 1px solid #d5dbe3;
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  .post-share a:hover {
+    background: #f4f7f8;
+  }
+
+  .post-layout {
+    display: grid;
+    grid-template-columns: 65% 35%;
+    gap: 0;
+    align-items: start;
+    margin-top: 2.5rem;
+  }
+
+  .post-side {
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: 1rem;
+    padding-left: 1.5rem;
+  }
+
+  .post-toc,
+  .post-cta {
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+  }
+
+  .post-toc {
+    background: #f4f7f8;
+  }
+
+  .post-toc h2,
+  .post-cta p {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .post-toc :global(a) {
+    display: block;
+    color: rgba(17, 27, 45, 0.72);
+    text-decoration: none;
+    padding: 0.85rem 0;
+    font-size: 0.95rem;
+    border-bottom: 1px solid #d7e0e2;
+  }
+
+  .post-toc :global(a.is-active) {
+    color: #111b2d;
+    font-weight: 600;
+    border-bottom-color: #111b2d;
+  }
+
+  .post-toc :global(a.is-active)::before {
+    content: "›  ";
+  }
+
+  .post-cta {
+    background: #3e5168;
+    color: #fff;
+  }
+
+  .post-cta span {
+    display: block;
+    margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.875rem;
+  }
+
+  .post-cta a {
+    display: inline-flex;
+    background: #e3ee7a;
+    color: #111b2d;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.7rem 1.1rem;
+    font-weight: 600;
+  }
+
+  .post-faq {
+    margin-top: 2.5rem;
+  }
+
+  .post-faq h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .faq-item {
+    background: #fff;
+    border: 1px solid #e6ebf0;
+    border-radius: 1rem;
+    padding: 0.35rem 1.35rem;
+    margin-bottom: 0.85rem;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .faq-item.is-open {
+    background: #e7eef0;
+    border-color: transparent;
+  }
+
+  .faq-q {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border: 0;
+    background: transparent;
+    color: #111b2d;
+    text-align: left;
+    cursor: pointer;
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+
+  .faq-q span {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .faq-q span::before,
+  .faq-q span::after {
+    content: "";
+    position: absolute;
+    background: #111b2d;
+    transition: transform 0.35s ease;
+  }
+
+  .faq-q span::before {
+    top: 6px;
+    left: 0;
+    width: 14px;
+    height: 1.5px;
+  }
+
+  .faq-q span::after {
+    top: 0;
+    left: 6px;
+    width: 1.5px;
+    height: 14px;
+  }
+
+  .faq-item.is-open .faq-q span::after {
+    transform: scaleY(0);
+  }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+
+  .faq-a p {
+    margin: 0 0 0.9rem;
+    color: rgba(17, 27, 45, 0.75);
+  }
+
+  .post-hero h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+
+  .post-summary {
+    margin: 0 0 1.5rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: rgba(17, 27, 45, 0.78);
+  }
+
+  .blog-detail-img-wrap {
+    aspect-ratio: 2;
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+
+  .blog-detail-img-wrap img,
+  .post-body :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .post-body :global(img) {
+    height: auto;
+    border-radius: 1.25rem;
+  }
+
+  .post-body {
+    width: 100%;
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .post-body :global(h2),
+  .post-body :global(h3) {
+    margin: 2.25rem 0 0.75rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  .post-body :global(h2) {
+    font-size: 1.75rem;
+    scroll-margin-top: 8.75rem;
+  }
+  .post-body :global(h3) { font-size: 1.35rem; }
+
+  .post-body :global(p) { margin: 0 0 1rem; }
+
+  .post-body :global(ul),
+  .post-body :global(ol) {
+    margin: 0 0 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .post-body :global(li) { margin: 0.35rem 0; }
+
+  .post-body :global(a) { color: #111b2d; }
+
+  .post-body :global(img),
+  .post-body :global(iframe),
+  .post-body :global(video),
+  .post-body :global(pre) {
+    max-width: 100%;
+  }
+
+  .post-body :global(table) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.25rem 0 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .post-body :global(th),
+  .post-body :global(td) {
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid #e4e7ee;
+  }
+
+  .post-body :global(th) { background: #e7eef0; }
+
+  .post-related {
+    background-image: linear-gradient(#e8eeed, #eeede8);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
+  }
+
+  .post-related .insights-trending-title {
+    margin: 0 0 1.75rem;
+    color: #111b2d;
+    font-size: 48px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .post-related .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .post-related .is-insights-card {
+    background: #fff;
+    border-radius: 1.13rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-decoration: none;
+  }
+
+  .post-related .blog-post-img-wrap {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+  }
+
+  .post-related .full-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .post-related .is-insights-card:hover .full-img {
+    transform: scale(1.03);
+  }
+
+  .post-related .blog-category-pill {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 4;
+    background: #fff;
+    color: #111b2d;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .post-related .blog-link-icon-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 3;
+    width: 74px;
+    height: 74px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 5.19rem;
+    background-color: rgba(17, 27, 45, 0.1);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 0.79px solid rgba(255, 255, 255, 0.14);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .post-related .blog-link-icon {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    transform: rotate(-45deg);
+  }
+
+  .post-related .is-insights-card:hover .blog-link-icon-wrap {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .post-related .blog-post-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.35rem 1.5rem 1.6rem;
+    flex: 1;
+  }
+
+  .post-related .blog-post-date,
+  .post-related .blog-post-author {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: rgba(17, 27, 45, 0.65);
+  }
+
+  .post-related .blog-post-title {
+    margin: 0;
+    color: #111b2d;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .post-related .is-insights-card:hover .blog-post-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
+
+  @media (max-width: 991px) {
+    .post-related .insights-grid { grid-template-columns: 1fr 1fr; }
+    .post-related .insights-trending-title { font-size: 1.65rem; }
+    .post-hero h1 { font-size: 2.15rem; }
+    .post-main-hero {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.25rem;
+    }
+    .post-share { justify-content: flex-start; margin: 0; }
+    .post-layout { grid-template-columns: 1fr; }
+    .post-side { position: static; padding-left: 0; }
+    .post-toc { display: none; }
+    .post-body :global(h2) { scroll-margin-top: 7.5rem; }
+  }
+
+  @media (max-width: 640px) {
+    .post-page { padding-top: 2rem; }
+    .post-related .insights-grid { grid-template-columns: 1fr; }
+    .post-related .insights-trending-title { font-size: 1.75rem; }
+    .post-body :global(h2) { font-size: 1.45rem; }
+    .post-summary { font-size: 1rem; }
+    .faq-q { font-size: 1rem; }
+    .blog-detail-img-wrap { border-radius: 1rem; }
+  }
+</style>
+
+<script>
+  const article = document.querySelector(".post-body");
+  const toc = document.querySelector("[data-toc]");
+  if (article && toc) {
+    const headings = Array.from(article.querySelectorAll("h2"));
+    const links = headings.map((heading, index) => {
+      if (!heading.id) heading.id = `section-${index + 1}`;
+      const link = document.createElement("a");
+      link.href = `#${heading.id}`;
+      link.textContent = heading.textContent || "";
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        heading.scrollIntoView({ behavior: "smooth", block: "start" });
+        history.replaceState(null, "", `#${heading.id}`);
+      });
+      toc.append(link);
+      return { heading, link };
+    });
+    const mark = () => {
+      const passed = links.filter(({ heading }) => heading.getBoundingClientRect().top < 140);
+      const current = passed.at(-1) || links[0];
+      links.forEach(({ link }) => link.classList.toggle("is-active", link === current?.link));
+    };
+    mark();
+    window.addEventListener("scroll", mark, { passive: true });
+  }
+  const faqItems = Array.from(document.querySelectorAll(".faq-item"));
+  faqItems.forEach((item) => {
+    const button = item.querySelector(".faq-q");
+    const panel = item.querySelector(".faq-a") as HTMLElement | null;
+    button?.addEventListener("click", () => {
+      if (!panel) return;
+      const willOpen = !item.classList.contains("is-open");
+      faqItems.forEach((other) => {
+        other.classList.remove("is-open");
+        const otherPanel = other.querySelector(".faq-a") as HTMLElement | null;
+        if (otherPanel) otherPanel.style.maxHeight = "0px";
+      });
+      if (willOpen) {
+        item.classList.add("is-open");
+        panel.style.maxHeight = `${panel.scrollHeight}px`;
+      }
+    });
+  });
+  document.querySelector("[data-copy-link]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    navigator.clipboard?.writeText(window.location.href);
+  });
+</script>

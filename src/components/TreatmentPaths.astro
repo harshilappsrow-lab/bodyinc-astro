@@ -1,0 +1,469 @@
+---
+import { getTreatments, getCategories } from "../lib/webflow";
+
+interface Props {
+  id?: string;
+}
+
+const { id } = Astro.props;
+
+const [treatments, categories] = await Promise.all([
+  getTreatments(),
+  getCategories(),
+]);
+
+const categoryNameById = new Map(
+  categories.map((cat) => [cat.id, cat.fieldData?.name || "Wellness"])
+);
+
+const fallbackTreatments = [
+  {
+    id: "fb-t1",
+    fieldData: {
+      name: "Semaglutide",
+      slug: "semaglutide",
+      pricing: "$94/month",
+      "pricing-tag": "141",
+      "medicine-img": { url: "/images/product01.png", alt: "Semaglutide" },
+      "treatment-category-2": [],
+      _fallbackCat: "Weight loss",
+    },
+  },
+  {
+    id: "fb-t2",
+    fieldData: {
+      name: "Tirzepatide",
+      slug: "tirzepatide",
+      pricing: "$99/mo",
+      "pricing-tag": "269",
+      "medicine-img": { url: "/images/product01.png", alt: "Tirzepatide" },
+      "treatment-category-2": [],
+      _fallbackCat: "Weight loss",
+    },
+  },
+  {
+    id: "fb-t3",
+    fieldData: {
+      name: "NAD+ Compounded",
+      slug: "nad-solution",
+      pricing: "$165/month",
+      "pricing-tag": "269",
+      "medicine-img": { url: "/images/product03.png", alt: "NAD+ Compounded" },
+      "treatment-category-2": [],
+      _fallbackCat: "Longevity",
+    },
+  },
+];
+
+const items = treatments.length > 0 ? treatments : fallbackTreatments;
+---
+
+<section id={id} class="treatment-paths-section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="tp-header-row">
+        <div class="tp-header-left">
+          <div class="section-head-tag">
+            <div>Treatment pathways</div>
+          </div>
+          <h2 class="heading-style-two tp-heading">
+            Treatment paths<br />tailored to your needs
+          </h2>
+        </div>
+
+        <div class="slider-buttons-wrap">
+          <button
+            type="button"
+            class="tp-nav-btn tp-prev"
+            aria-label="Previous treatments"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M15 6L9 12L15 18"
+                stroke="#111B2D"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="tp-nav-btn tp-next"
+            aria-label="Next treatments"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M9 18L15 12L9 6"
+                stroke="#111B2D"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="tp-swiper-wrap">
+        <div class="swiper treatment-paths-swiper">
+          <div class="swiper-wrapper">
+            {
+              items.map((item) => {
+                const fd = item.fieldData || {};
+                const catIds = Array.isArray(fd["treatment-category-2"])
+                  ? fd["treatment-category-2"]
+                  : [];
+                const categoryName =
+                  (catIds[0] && categoryNameById.get(catIds[0])) ||
+                  fd._fallbackCat ||
+                  "Wellness";
+
+                const imgUrl =
+                  fd["medicine-img"]?.url || "/images/product01.png";
+                const imgAlt = fd["medicine-img"]?.alt || fd.name;
+
+                const pricingStr = (fd.pricing || "$99/mo").replace(
+                  "/month",
+                  " /mo"
+                );
+                const strikeVal = fd["pricing-tag"]
+                  ? `$${String(fd["pricing-tag"]).replace(/^\$/, "")}`
+                  : "$269";
+                const savedText =
+                  fd["saved-pricing-2"] || "Save up to 88% off the list price";
+
+                return (
+                  <div class="swiper-slide tp-slide">
+                    <div class="tp-card">
+                      <a
+                        href={`/treatments/${fd.slug}`}
+                        class="tp-img-box"
+                        aria-label={fd.name}
+                      >
+                        <span class="tp-cat-pill">{categoryName}</span>
+                        <img
+                          src={imgUrl}
+                          alt={imgAlt}
+                          loading="lazy"
+                          class="tp-bottle-img"
+                        />
+                        <div class="tp-hover-pills">
+                          <span class="tp-feature-pill">Free membership</span>
+                          <span class="tp-feature-pill">No hidden charges</span>
+                          <span class="tp-feature-pill">
+                            Free provider consultation
+                          </span>
+                        </div>
+                      </a>
+
+                      <div class="tp-card-body">
+                        <h3 class="tp-title">{fd.name}</h3>
+                        <p class="tp-price-line">
+                          Starting at{" "}
+                          <span class="tp-strike">{strikeVal}</span>{" "}
+                          <strong class="tp-price-strong">{pricingStr}</strong>
+                        </p>
+                        <div class="tp-savings-pill">{savedText}</div>
+
+                        <div class="tp-actions">
+                          <a
+                            href="https://patient.bodyinc.com/onboarding/goal"
+                            class="tp-btn-primary"
+                          >
+                            Get started
+                          </a>
+                          <a
+                            href={`/treatments/${fd.slug}`}
+                            class="tp-btn-secondary"
+                          >
+                            *Important Disclaimer
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+
+      <p class="tp-disclaimer-note">
+        Prescription medications require a written prescription from a licensed
+        provider. Speak with a provider to determine if a prescription medication
+        is appropriate for you. Compounded medications are not approved or
+        evaluated by the FDA for safety, effectiveness, or quality. Medications
+        and diagnostic services not included in membership subscription.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .treatment-paths-section {
+    background-color: #ffffff;
+    padding-top: 5.5rem;
+    padding-bottom: 5.5rem;
+    overflow: hidden;
+  }
+
+  .tp-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .tp-header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .tp-heading {
+    color: #111b2d;
+    margin: 0;
+    letter-spacing: -0.025em;
+  }
+
+  .tp-nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 1px solid rgba(17, 27, 45, 0.14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .tp-nav-btn:hover {
+    background-color: #f4f7f8;
+    border-color: rgba(17, 27, 45, 0.35);
+  }
+
+  .tp-nav-btn.swiper-button-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .tp-swiper-wrap {
+    width: 100%;
+  }
+
+  .treatment-paths-swiper {
+    overflow: visible;
+  }
+
+  .tp-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tp-img-box {
+    position: relative;
+    background-color: #c7d8db;
+    border-radius: 1.25rem;
+    height: 320px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .tp-cat-pill {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 2;
+    background-color: #ffffff;
+    color: #111b2d;
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .tp-bottle-img {
+    height: 82%;
+    width: auto;
+    max-width: 72%;
+    object-fit: contain;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tp-card:hover .tp-bottle-img {
+    transform: translateY(-6px) scale(1.05);
+  }
+
+  .tp-hover-pills {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .tp-card:hover .tp-hover-pills {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .tp-feature-pill {
+    background-color: #ffffff;
+    color: #111b2d;
+    border-radius: 999px;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .tp-card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 1rem;
+  }
+
+  .tp-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: #111b2d;
+    margin: 0 0 0.3rem 0;
+    letter-spacing: -0.015em;
+  }
+
+  .tp-price-line {
+    font-size: 0.875rem;
+    color: rgba(17, 27, 45, 0.78);
+    margin: 0 0 0.6rem 0;
+  }
+
+  .tp-strike {
+    text-decoration: line-through;
+    opacity: 0.65;
+    margin: 0 0.15rem;
+  }
+
+  .tp-price-strong {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: #111b2d;
+  }
+
+  .tp-savings-pill {
+    background-color: #d6e2e0;
+    color: #111b2d;
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  .tp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .tp-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #111b2d;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 0.7rem 1.35rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .tp-btn-primary:hover {
+    background-color: #1e2f4d;
+  }
+
+  .tp-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    color: #111b2d;
+    border: 1px solid rgba(17, 27, 45, 0.18);
+    border-radius: 999px;
+    padding: 0.7rem 1.15rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .tp-btn-secondary:hover {
+    border-color: #111b2d;
+    background-color: #f7f9fa;
+  }
+
+  .tp-disclaimer-note {
+    font-size: 0.6875rem;
+    line-height: 1.45;
+    color: rgba(17, 27, 45, 0.55);
+    text-align: center;
+    max-width: 52rem;
+    margin: 2.75rem auto 0;
+  }
+</style>
+
+<script>
+  const boot = async () => {
+    const [{ default: Swiper }, { Navigation }] = await Promise.all([
+      import("swiper"),
+      import("swiper/modules"),
+    ]);
+    await import("swiper/css");
+    document.querySelectorAll(".treatment-paths-swiper").forEach((el) => {
+      const section = el.closest(".treatment-paths-section");
+      new Swiper(el as HTMLElement, {
+        modules: [Navigation],
+        slidesPerView: 1.15,
+        spaceBetween: 16,
+        navigation: {
+          nextEl: section?.querySelector(".tp-next") ?? undefined,
+          prevEl: section?.querySelector(".tp-prev") ?? undefined,
+        },
+        breakpoints: {
+          640: { slidesPerView: 2.15, spaceBetween: 20 },
+          992: { slidesPerView: 3.18, spaceBetween: 24 },
+        },
+      });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => boot(), { once: true });
+  } else {
+    boot();
+  }
+</script>

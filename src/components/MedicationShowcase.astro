@@ -1,0 +1,225 @@
+---
+const cards = [
+  {
+    name: "Tirzepatide",
+    subtitle: "Weight loss\nplan built around you.",
+    linkText: "Explore weight loss",
+    href: "/categories/weight-loss",
+    image: "/images/product01.png",
+    gradient: "linear-gradient(135deg, #5F8B8A 0%, #2C4C4E 100%)",
+    span: "wide",
+  },
+  {
+    name: "Sermorelin acetate",
+    subtitle: "Performance\nplan built around you.",
+    linkText: "Explore performance",
+    href: "/categories/performance",
+    image: "/images/product02.png",
+    gradient: "linear-gradient(135deg, #3A426E 0%, #252A48 100%)",
+    span: "wide",
+  },
+  {
+    name: "NAD +",
+    subtitle: "Longevity\nplan built around you.",
+    linkText: "Explore longevity",
+    href: "/categories/longevity",
+    image: "/images/product03.png",
+    gradient: "linear-gradient(135deg, #AC6044 0%, #743A26 100%)",
+    span: "narrow",
+  },
+  {
+    name: "GHK-CU",
+    subtitle: "Rejuvenation\nplan built around you.",
+    linkText: "Explore rejuvenation",
+    href: "/categories/rejuvenation",
+    image: "/images/product04.png",
+    gradient: "linear-gradient(135deg, #9672B6 0%, #603E7E 100%)",
+    span: "narrow",
+  },
+  {
+    name: "PT-141",
+    subtitle: "Sexual wellness\nplan built around you.",
+    linkText: "Explore sexual wellness",
+    href: "/categories/sexual-wellness",
+    image: "/images/product05.png",
+    gradient: "linear-gradient(135deg, #C6332D 0%, #7F1916 100%)",
+    span: "narrow",
+  },
+];
+---
+
+<section class="med-showcase-section">
+  <div class="padding-global">
+    <div class="container-large">
+      <div class="med-bento-grid">
+        {
+          cards.map((card) => (
+            <a
+              href={card.href}
+              class:list={["med-bento-card", `is-${card.span}`]}
+              style={`background: ${card.gradient};`}
+            >
+              <div class="med-bento-content">
+                <h3 class="med-bento-title">{card.name}</h3>
+                <p class="med-bento-subtitle">
+                  {card.subtitle.split("\n").map((line, idx) => (
+                    <>
+                      {line}
+                      {idx === 0 && <br />}
+                    </>
+                  ))}
+                </p>
+                <span class="med-bento-link">{card.linkText}</span>
+              </div>
+              <img
+                src={card.image}
+                alt={card.name}
+                loading="lazy"
+                class="med-bottle-img"
+              />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .med-showcase-section {
+    background-color: #ffffff;
+    padding-top: 130px;
+    padding-bottom: 130px;
+  }
+
+  .med-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+  }
+
+  .med-bento-card {
+    position: relative;
+    border-radius: 40px;
+    overflow: hidden;
+    padding: 1.85rem 2rem;
+    min-height: 205px;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: #ffffff;
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease;
+  }
+
+  .med-bento-card.is-wide {
+    grid-column: span 3;
+  }
+
+  .med-bento-card.is-narrow {
+    grid-column: span 2;
+  }
+
+  .med-bento-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(17, 27, 45, 0.14);
+  }
+
+  .med-bento-content {
+    position: relative;
+    z-index: 2;
+    max-width: 62%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .med-bento-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .med-bento-subtitle {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.88);
+    margin: 0 0 0.9rem 0;
+  }
+
+  .med-bento-link {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: opacity 0.2s ease;
+  }
+
+  .med-bento-card:hover .med-bento-link {
+    opacity: 0.9;
+  }
+
+  .med-bottle-img {
+    position: absolute;
+    right: 1.5rem;
+    bottom: -1.35rem;
+    height: 92%;
+    width: auto;
+    max-width: 36%;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+    transition:
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.35s ease;
+    will-change: transform;
+  }
+
+  .med-bento-card:hover .med-bottle-img {
+    transform: translateY(-12px) scale(1.07) rotate(-2.5deg);
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.3));
+  }
+
+  @media (max-width: 991px) {
+    .med-bento-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .med-bento-card.is-wide,
+    .med-bento-card.is-narrow {
+      grid-column: span 1;
+    }
+
+    .med-bento-card:last-child {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .med-bento-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .med-bento-card.is-wide,
+    .med-bento-card.is-narrow,
+    .med-bento-card:last-child {
+      grid-column: span 1;
+    }
+
+    .med-bento-card {
+      min-height: 180px;
+      padding: 1.5rem;
+    }
+
+    .med-bottle-img {
+      right: 1rem;
+      height: 88%;
+    }
+  }
+</style>
