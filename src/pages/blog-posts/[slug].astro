@@ -396,6 +396,12 @@ const relatedCards = await Promise.all(
     border-radius: 999px;
     padding: 0.7rem 1.1rem;
     font-weight: 600;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .post-cta a:hover {
+    background: #d4e25a;
+    transform: scale(0.9);
   }
 
   .post-faq {

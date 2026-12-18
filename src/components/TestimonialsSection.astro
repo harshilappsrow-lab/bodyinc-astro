@@ -30,9 +30,15 @@ const testimonials = [
     quoteSuffix: " and built habits that actually stuck.",
   },
 ];
+
+interface Props {
+  background?: string;
+}
+
+const { background } = Astro.props;
 ---
 
-<section class="testimonials-section">
+<section class="testimonials-section" style={background ? `background: ${background}` : undefined}>
   <div class="padding-global">
     <div class="container-large">
       <div class="testimonials-inner">
@@ -50,7 +56,7 @@ const testimonials = [
         <div class="swiper testimonial-v2-swiper">
           <div class="swiper-wrapper">
             {
-              testimonials.map((item) => (
+              testimonials.map((item, idx) => (
                 <div class="swiper-slide">
                   <div class="testimonial-v2-grid">
                     <!-- Left: Before / After Pair -->
@@ -59,7 +65,10 @@ const testimonials = [
                         <img
                           src={item.beforeImg}
                           alt={`${item.name} before`}
-                          loading="lazy"
+                          width="480"
+                          height="640"
+                          loading={idx === 0 ? "eager" : "lazy"}
+                          decoding="async"
                           class="testimonial-v2-img"
                         />
                       </div>
@@ -67,7 +76,10 @@ const testimonials = [
                         <img
                           src={item.afterImg}
                           alt={`${item.name} after`}
-                          loading="lazy"
+                          width="480"
+                          height="640"
+                          loading={idx === 0 ? "eager" : "lazy"}
+                          decoding="async"
                           class="testimonial-v2-img"
                         />
                       </div>
@@ -75,7 +87,7 @@ const testimonials = [
 
                     <!-- Right: Stars + Quote + Meta -->
                     <div class="testimonial-v2-content">
-                      <div class="testimonial-v2-stars" aria-label="5 out of 5 stars">
+                      <div class="testimonial-v2-stars" role="img" aria-label="5 out of 5 stars">
                         <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
                       </div>
 
@@ -104,7 +116,7 @@ const testimonials = [
 
         <!-- Bottom Segmented Live Progress Bar + Counter -->
         <div class="testimonial-v2-progress-wrap">
-          <div class="testimonial-v2-segments" role="tablist" aria-label="Testimonial slides">
+          <div class="testimonial-v2-segments">
             {
               testimonials.map((_, idx) => (
                 <button
@@ -132,6 +144,8 @@ const testimonials = [
     background-color: #ffffff;
     padding-top: 5.5rem;
     padding-bottom: 5.5rem;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 820px;
   }
 
   .testimonials-inner {
@@ -323,14 +337,24 @@ const testimonials = [
 
 <script>
   const boot = async () => {
+    const container = document.querySelector(".testimonial-v2-swiper");
+    if (!container) return;
+    if ("IntersectionObserver" in window) {
+      await new Promise<void>((resolve) => {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            io.disconnect();
+            resolve();
+          }
+        }, { rootMargin: "200px" });
+        io.observe(container);
+      });
+    }
     const [{ default: Swiper }, { Autoplay }] = await Promise.all([
       import("swiper"),
       import("swiper/modules"),
     ]);
     await import("swiper/css");
-    const container = document.querySelector(".testimonial-v2-swiper");
-    if (!container) return;
-
     const segments = Array.from(
       document.querySelectorAll(".testimonial-v2-seg")
     ) as HTMLElement[];

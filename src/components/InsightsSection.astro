@@ -42,7 +42,7 @@ function formatDate(dateStr?: string | null) {
             </div>
             <div class="insights-buttons-wrap">
               <div class="slider-buttons-wrap">
-                <div class="slider-button-left insightsprevious" aria-label="Previous articles">
+                <div class="slider-button-left insightsprevious" role="button" tabindex="0" aria-label="Previous articles">
                   <div class="svg-icon-wrap">
                     <div class="svg-code w-embed">
                       <svg
@@ -63,7 +63,7 @@ function formatDate(dateStr?: string | null) {
                     </div>
                   </div>
                 </div>
-                <div class="slider-button-left insightsnext" aria-label="Next articles">
+                <div class="slider-button-left insightsnext" role="button" tabindex="0" aria-label="Next articles">
                   <div class="svg-icon-wrap">
                     <div class="svg-code w-embed">
                       <svg
@@ -199,9 +199,9 @@ function formatDate(dateStr?: string | null) {
   }
 
   .is-insights-section .swiper-main-wrap.is-visible {
-    width: calc(100vw - ((100vw - 100%) / 2));
+    width: 100vw;
     max-width: none;
-    margin-left: 0;
+    margin-left: calc(50% - 50vw);
   }
 
   .insightsswiper {
@@ -211,13 +211,27 @@ function formatDate(dateStr?: string | null) {
     overflow: hidden;
   }
 
+  .insightsswiper .swiper-wrapper {
+    align-items: stretch;
+  }
+
   .insightsswiper .swiper-slide {
     height: auto;
+    display: flex;
+  }
+
+  .insightsswiper .swiper-slide.is-categories {
+    margin-right: 0;
+  }
+
+  .insightsswiper .blog-post-wrap.is-insights-card {
+    height: 100%;
   }
 
   @media (max-width: 991px) {
     .is-insights-section .swiper-main-wrap.is-visible {
       width: 100%;
+      margin-left: 0;
     }
 
     .insightsswiper .swiper-slide.is-categories {
@@ -341,6 +355,8 @@ function formatDate(dateStr?: string | null) {
 
   .button.is-insights-explore:hover {
     background-color: #1e3b70;
+    color: #ffffff;
+    transform: scale(0.9);
   }
 
   .insightsprevious,
@@ -399,12 +415,14 @@ function formatDate(dateStr?: string | null) {
         });
       };
       const desktop = () => window.innerWidth >= 992;
+      const gutter = () =>
+        desktop() && container ? Math.max(0, container.getBoundingClientRect().left) : 0;
       sizeSlides();
       const swiper = new Swiper(el, {
         modules: [Navigation],
         slidesPerView: desktop() ? "auto" : 1,
         spaceBetween: 20,
-        slidesOffsetBefore: 0,
+        slidesOffsetBefore: gutter(),
         slidesOffsetAfter: 0,
         navigation: {
           nextEl: ".insightsnext",
@@ -415,6 +433,7 @@ function formatDate(dateStr?: string | null) {
         sizeSlides();
         swiper.params.slidesPerView = desktop() ? "auto" : 1;
         swiper.params.spaceBetween = 20;
+        swiper.params.slidesOffsetBefore = gutter();
         swiper.update();
       });
   };

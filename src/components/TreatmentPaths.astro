@@ -399,11 +399,12 @@ const items = treatments.length > 0 ? treatments : fallbackTreatments;
     font-size: 0.8125rem;
     font-weight: 500;
     text-decoration: none;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.25s ease, transform 0.2s ease;
   }
 
   .tp-btn-primary:hover {
-    background-color: #1e2f4d;
+    background-color: #1e3b70;
+    transform: scale(0.9);
   }
 
   .tp-btn-secondary {
@@ -418,12 +419,13 @@ const items = treatments.length > 0 ? treatments : fallbackTreatments;
     font-size: 0.8125rem;
     font-weight: 500;
     text-decoration: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
   }
 
   .tp-btn-secondary:hover {
     border-color: #111b2d;
-    background-color: #f7f9fa;
+    background-color: #e7edf4;
+    transform: scale(0.9);
   }
 
   .tp-disclaimer-note {

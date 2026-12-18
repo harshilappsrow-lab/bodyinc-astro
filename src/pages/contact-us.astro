@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ContactSection from "../components/ContactSection.astro";
+import TestimonialsSection from "../components/TestimonialsSection.astro";
+import PersonalizedAroundYou from "../components/PersonalizedAroundYou.astro";
+---
+
+<Layout
+  currentPath="/contact-us"
+  preloadImage="/images/contact-hero-800.webp"
+  title="Contact Our Care Team About Treatments & Membership"
+  description="Have a question about your care, membership, or order? Contact the Body Inc team by form, phone, or email."
+>
+  <ContactSection />
+  <TestimonialsSection background="linear-gradient(#e8eeed, #eeede8)" />
+  <PersonalizedAroundYou />
+</Layout>

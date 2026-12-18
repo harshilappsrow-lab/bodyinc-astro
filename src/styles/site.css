@@ -254,7 +254,7 @@ body {
   margin: 0;
   min-height: 100%;
   background-color: #fff;
-  font-family: Arial, sans-serif;
+  font-family: Googlesansflex, sans-serif;
   font-size: 14px;
   line-height: 20px;
   color: #333;
@@ -655,7 +655,7 @@ label {
 
 body {
   color: var(--primary-text);
-  font-family: Googlesansflex, Arial, sans-serif;
+  font-family: Googlesansflex, sans-serif;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
@@ -1695,15 +1695,43 @@ label {
 }
 
 .top-header-strip-wrap {
-  z-index: 5;
-  text-align: center;
-  background-color: #e3e084;
-  justify-content: center;
-  align-items: stretch;
-  padding-top: 8px;
-  padding-bottom: 8px;
+  z-index: 999;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  position: relative;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 16px;
+  text-align: center;
+  color: #ffffff;
+  background-color: #b8684b;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s ease;
+}
+
+.offer-strip-text {
+  margin: 0;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.offer-strip-text span {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.top-header-strip-wrap.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-100%);
+  pointer-events: none;
 }
 
 .navbar-bg-wrap {
@@ -2358,11 +2386,6 @@ label {
     display: none;
   }
 
-  .top-header-strip-wrap {
-    position: fixed;
-    inset: 0% 0% auto;
-  }
-
   .navbar-bg-wrap {
     width: 100%;
     margin-left: 20px;
@@ -2996,32 +3019,3 @@ label {
   }
 }
 
-
-@font-face {
-  font-family: 'Googlesansflex';
-  src: url('/fonts/GoogleSansFlex-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Googlesansflex';
-  src: url('/fonts/GoogleSansFlex-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Googlesansflex';
-  src: url('/fonts/GoogleSansFlex-SemiBold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Googlesansflex';
-  src: url('/fonts/GoogleSansFlex-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}

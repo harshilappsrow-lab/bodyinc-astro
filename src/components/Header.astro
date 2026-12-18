@@ -54,6 +54,8 @@ const categoryItems = await Promise.all(
             loading="eager"
             src="/images/bodyinc-logo.svg"
             alt="Body Inc"
+            width="132"
+            height="28"
             class="uui-logo_logotype-2"
           />
         </div>
@@ -299,7 +301,8 @@ const categoryItems = await Promise.all(
     border-radius: 999px !important;
   }
   .uui-navbar05_button-wrapper .button.w-button:not(.w-variant-eafdd05e-4dc2-61f7-c0cd-a09500639ec6):hover {
-    background-color: #1e2f4d !important;
+    background-color: #1e3b70 !important;
+    color: #ffffff !important;
   }
   .menu-icon_component-2 {
     position: relative;
@@ -347,32 +350,6 @@ const categoryItems = await Promise.all(
   body.top-strip-closed .uui-navbar07_component.w-nav.nav-scrolled {
     top: 0 !important;
   }
-  .top-header-strip-wrap {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    z-index: 1001;
-    opacity: 1;
-    visibility: visible;
-    cursor: default;
-    transform: translateY(0);
-    transition:
-      opacity 0.3s ease,
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.4s ease;
-    will-change: opacity, transform;
-  }
-  .top-header-strip-wrap .top-bar-wrap > .icon-wrap,
-  .top-header-strip-wrap .stripe-content {
-    cursor: pointer;
-  }
-  .top-header-strip-wrap.is-hidden {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    transform: translateY(-100%) !important;
-    pointer-events: none !important;
-  }
   @media (max-width: 991px) {
     .uui-navbar07_component.w-nav,
     .uui-navbar07_component.w-nav.nav-scrolled {
@@ -380,9 +357,6 @@ const categoryItems = await Promise.all(
     }
     .navbar-bg-wrap {
       background: #ffffff !important;
-    }
-    .top-header-strip-wrap {
-      position: fixed !important;
     }
     .uui-navbar05_menu {
       background-color: #ffffff !important;

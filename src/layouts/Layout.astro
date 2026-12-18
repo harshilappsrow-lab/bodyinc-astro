@@ -8,12 +8,14 @@ interface Props {
   title?: string;
   description?: string;
   currentPath?: string;
+  preloadImage?: string;
 }
 
 const {
   title = "Personalized Online Healthcare for Modern Wellness",
   description = "Personalized online care for weight management, skin, longevity, performance, recovery and sexual wellness with licensed provider guidance.",
   currentPath = "/",
+  preloadImage,
 } = Astro.props;
 ---
 
@@ -26,6 +28,14 @@ const {
     <meta content={title} property="og:title" />
     <meta content={description} property="og:description" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <link
+      rel="preload"
+      href="/fonts/GoogleSansFlex-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
 
     <link
       href="/images/favicon.png"
@@ -61,3 +71,59 @@ const {
     <Footer />
   </body>
 </html>
+
+<script>
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (finePointer && !reduced) {
+    let target = window.scrollY;
+    let current = window.scrollY;
+    let frame = 0;
+
+    const maxScroll = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const step = () => {
+      current += (target - current) * 0.045;
+      if (Math.abs(target - current) < 0.6) {
+        current = target;
+        window.scrollTo(0, current);
+        frame = 0;
+        return;
+      }
+      window.scrollTo(0, current);
+      frame = requestAnimationFrame(step);
+    };
+
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+
+    window.addEventListener(
+      "wheel",
+      (event) => {
+        if (event.ctrlKey || document.body.classList.contains("nav-menu-open")) return;
+        const node = event.target instanceof Element ? event.target : null;
+        const nested = node?.closest(
+          ".swiper, .uui-navbar05_menu, .post-toc, textarea, select, [data-scroll-native]"
+        );
+        if (nested && nested.scrollHeight > nested.clientHeight + 4) return;
+        event.preventDefault();
+        target = Math.min(maxScroll(), Math.max(0, target + event.deltaY));
+        kick();
+      },
+      { passive: false }
+    );
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (frame) return;
+        current = window.scrollY;
+        target = current;
+      },
+      { passive: true }
+    );
+  }
+</script>

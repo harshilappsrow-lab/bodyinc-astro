@@ -244,16 +244,19 @@ const [featured, ...rest] = articles;
 
   .insights-featured-btn {
     margin-top: 0.5rem;
+    display: inline-flex;
     background: #e3ee7a;
     color: #111b2d;
     border-radius: 999px;
     padding: 0.75rem 1.25rem;
     font-weight: 500;
     text-decoration: none;
+    transition: background-color 0.25s ease, transform 0.2s ease;
   }
 
   .insights-featured-btn:hover {
-    background: #d7e45f;
+    background: #d4e25a;
+    transform: scale(0.9);
   }
 
   .insights-load-wrap {
@@ -271,10 +274,12 @@ const [featured, ...rest] = articles;
     font-size: 0.9375rem;
     font-weight: 500;
     cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.2s ease;
   }
 
   .insights-load-more:hover {
     background: #1e3b70;
+    transform: scale(0.9);
   }
 
   .insights-grid {

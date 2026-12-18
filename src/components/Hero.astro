@@ -116,7 +116,7 @@
         <!-- Bottom Trust Bar -->
         <div class="new-hero-trust-bar">
           <div class="trust-item">
-            <div class="trust-stars" aria-label="4.8 out of 5 stars">
+            <div class="trust-stars" role="img" aria-label="4.8 out of 5 stars">
               <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
             </div>
             <span class="trust-text">4.8/5 Patient Rating</span>
@@ -321,7 +321,8 @@
   }
 
   .hero-btn-primary:hover {
-    background-color: #1e2f4d;
+    background-color: #1e3b70;
+    transform: scale(0.9);
   }
 
   .hero-btn-secondary {
@@ -336,12 +337,13 @@
     font-size: 0.875rem;
     font-weight: 500;
     text-decoration: none;
-    transition: border-color 0.25s ease, background-color 0.25s ease;
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.2s ease;
   }
 
   .hero-btn-secondary:hover {
     border-color: #111b2d;
-    background-color: #f7f9fa;
+    background-color: #e7edf4;
+    transform: scale(0.9);
   }
 
   .new-hero-bento {
@@ -500,6 +502,11 @@
     .hero-bento-card.is-tall {
       grid-column: 1;
       grid-row: 3;
+    }
+
+    .hero-btn-primary:hover,
+    .hero-btn-secondary:hover {
+      transform: none;
     }
   }
 </style>
