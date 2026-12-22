@@ -1,0 +1,595 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const trustItems = [
+  "Licensed Providers",
+  "Licensed 503A Pharmacy",
+  "Personalized Plans",
+  "★★★★★ 4.8 Rating",
+  "Zero Hidden Fees",
+];
+
+const promises = [
+  {
+    text: "Healthy lifestyle guidance",
+    image: "/images/about/avatar-1.webp",
+    alt: "Woman stretching leg forward on a sandy beach during sunset with blue sky and clouds.",
+    side: "start",
+  },
+  {
+    text: "Evidence-informed treatments",
+    image: "/images/about/avatar-2.webp",
+    alt: "Smiling woman with glasses holding a credit card and phone, wearing headphones and casual clothes.",
+    side: "end",
+  },
+  {
+    text: "Personalized care plans",
+    image: "/images/about/avatar-3.webp",
+    alt: "Person sitting indoors holding a tan ceramic mug and looking at it thoughtfully.",
+    side: "start",
+  },
+  {
+    text: "Ongoing clinical support",
+    image: "/images/about/avatar-4.webp",
+    alt: "Man in white shirt video chatting on laptop showing a woman on screen indoors.",
+    side: "end",
+  },
+];
+---
+
+<Layout
+  currentPath="/about-us"
+  title="Science-Backed Care Built Around Your Health Goals"
+  description="Combining medical expertise, advanced treatments, and personalized care to help you achieve sustainable health outcomes."
+  preloadImage="/images/about/hero-1440.webp"
+  preloadSrcset="/images/about/hero-800.webp 800w, /images/about/hero-1440.webp 1440w, /images/about/hero.webp 2880w"
+  preloadSizes="100vw"
+>
+  <section class="about-hero">
+    <img
+      class="about-hero-photo"
+      src="/images/about/hero-1440.webp"
+      srcset="/images/about/hero-800.webp 800w, /images/about/hero-1440.webp 1440w, /images/about/hero.webp 2880w"
+      sizes="100vw"
+      alt="Woman outdoors in warm light, representing personalized Body Inc care."
+      width="1440"
+      height="737"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="about-hero-fade" aria-hidden="true">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="padding-global about-hero-main">
+      <div class="container-large">
+        <div class="about-hero-copy">
+          <h1>The science behind lasting results</h1>
+          <p>
+            Combining medical expertise, advanced treatments, and personalized care to help you achieve sustainable health outcomes.
+          </p>
+          <a class="about-hero-btn" href="https://patient.bodyinc.com/onboarding/goal">Start your journey</a>
+        </div>
+      </div>
+    </div>
+    <div class="about-trust-wrap">
+      <ul class="about-trust">
+        {trustItems.map((item) => <li>{item}</li>)}
+      </ul>
+      <ul class="about-trust" aria-hidden="true">
+        {trustItems.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="about-science">
+    <div class="about-science-grid">
+      <div class="about-science-visual">
+        <img
+          src="/images/about/science-care-800.webp"
+          srcset="/images/about/science-care-800.webp 800w, /images/about/science-care.webp 1440w"
+          sizes="(max-width: 991px) 100vw, 50vw"
+          alt="Woman in black tank top stretching arms above head with eyes closed, enjoying sunlight."
+          width="800"
+          height="812"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="about-science-copy">
+        <p class="about-kicker">Science &amp; care</p>
+        <h2>Redefining health. centered around you.</h2>
+        <p>
+          At Body Inc., we believe lasting health begins with personalized care. By combining science-backed treatments, experienced medical professionals, and lifestyle guidance, we help every patient achieve healthier, more sustainable outcomes.
+        </p>
+        <p>
+          Our commitment goes beyond treating symptoms. We create personalized care plans that empower you to improve your health, build lasting habits, and thrive at every stage of life.
+        </p>
+        <a class="about-science-btn" href="https://patient.bodyinc.com/onboarding/goal">Start your consultation</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-promise" data-about-promise>
+    <div class="padding-global">
+      <div class="container-large">
+        <div class="about-promise-track">
+          <div class="about-promise-sticky">
+            <div class="about-promise-row">
+              {promises.slice(0, 2).map((item, index) => (
+                <div class:list={["about-promise-pill", `is-${item.side}`]} data-promise-pill={index}>
+                  <img src={item.image} alt={item.alt} width="59" height="59" loading="lazy" decoding="async" />
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+            <div class="about-promise-head">
+              <p class="about-kicker is-light">Our promise</p>
+              <h2>Committed to your long-term success.</h2>
+            </div>
+            <div class="about-promise-row is-lower">
+              {promises.slice(2).map((item, index) => (
+                <div class:list={["about-promise-pill", `is-${item.side}`]} data-promise-pill={index + 2}>
+                  <img src={item.image} alt={item.alt} width="59" height="59" loading="lazy" decoding="async" />
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const section = document.querySelector("[data-about-promise]");
+  const pills = section ? [...section.querySelectorAll("[data-promise-pill]")] : [];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const updatePromise = () => {
+    if (!section || pills.length === 0) return;
+    if (reduceMotion) {
+      pills.forEach((pill) => {
+        pill.style.opacity = "1";
+        pill.style.transform = "none";
+      });
+      return;
+    }
+
+    const rect = section.getBoundingClientRect();
+    const travel = Math.max(1, section.offsetHeight - window.innerHeight);
+    const entered = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / window.innerHeight));
+    const scrolled = Math.min(1, Math.max(0, -rect.top / travel));
+    const progress = Math.min(1, entered * 0.28 + scrolled * 0.72);
+
+    pills.forEach((pill, index) => {
+      const start = index * 0.18;
+      const local = Math.min(1, Math.max(0, (progress - start) / 0.2));
+      const eased = 1 - Math.pow(1 - local, 3);
+      pill.style.opacity = String(eased);
+      pill.style.transform = `scale(${0.9 + eased * 0.1})`;
+    });
+  };
+
+  updatePromise();
+  window.addEventListener("scroll", updatePromise, { passive: true });
+  window.addEventListener("resize", updatePromise);
+</script>
+
+<style>
+  .about-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 640px;
+    color: #fff;
+    background: #1c2a24;
+    overflow: hidden;
+  }
+
+  .about-hero-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+
+  .about-hero-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    height: 184px;
+    pointer-events: none;
+  }
+
+  .about-hero-fade div {
+    position: absolute;
+    inset: 0;
+  }
+
+  .about-hero-fade div:nth-child(1) {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(transparent 0%, rgba(255, 255, 255, 0.75) 55%, #fff 100%);
+    mask-image: linear-gradient(transparent 0%, rgba(255, 255, 255, 0.75) 55%, #fff 100%);
+  }
+
+  .about-hero-fade div:nth-child(2) {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(transparent 18%, rgba(255, 255, 255, 0.82) 70%, #fff 100%);
+    mask-image: linear-gradient(transparent 18%, rgba(255, 255, 255, 0.82) 70%, #fff 100%);
+  }
+
+  .about-hero-fade div:nth-child(3) {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    -webkit-mask-image: linear-gradient(transparent 42%, rgba(255, 255, 255, 0.9) 82%, #fff 100%);
+    mask-image: linear-gradient(transparent 42%, rgba(255, 255, 255, 0.9) 82%, #fff 100%);
+  }
+
+  .about-hero-fade div:nth-child(4) {
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
+    -webkit-mask-image: linear-gradient(transparent 68%, #fff 100%);
+    mask-image: linear-gradient(transparent 68%, #fff 100%);
+  }
+
+  .about-hero-main {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-top: 6.5rem;
+  }
+
+  .about-hero-copy {
+    max-width: 34rem;
+  }
+
+  .about-hero h1 {
+    margin: 0 0 1rem;
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .about-hero p {
+    margin: 0 0 1.5rem;
+    max-width: 28rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .about-hero-btn,
+  .about-science-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.85rem 1.4rem;
+    font-weight: 600;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .about-hero-btn {
+    background: #fff;
+    color: #152a51;
+  }
+
+  .about-hero-btn:hover {
+    background: #e8eeed;
+    transform: scale(0.9);
+  }
+
+  .about-trust-wrap {
+    position: relative;
+    z-index: 3;
+  }
+
+  .about-trust-wrap .about-trust + .about-trust {
+    display: none;
+  }
+
+  .about-trust {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0 8vw 1.75rem;
+    list-style: none;
+  }
+
+  .about-trust li {
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .about-science {
+    background: #fff;
+    color: #152a51;
+  }
+
+  .about-science-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .about-science-visual {
+    background:
+      url("/images/about/noise-bg.webp") center / cover no-repeat,
+      linear-gradient(#f0f0d9, #e3e084);
+  }
+
+  .about-science-visual img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+
+  .about-science-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 8.25rem 6.3rem 8.25rem 3rem;
+  }
+
+  .about-kicker {
+    margin: 0 0 1rem;
+    width: max-content;
+    border: 1px solid rgba(21, 42, 81, 0.1);
+    border-radius: 2rem;
+    padding: 0.44rem 0.81rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #152a51;
+  }
+
+  .about-kicker.is-light {
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+
+  .about-science h2,
+  .about-promise h2 {
+    margin: 0 0 1.25rem;
+    font-size: 52px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .about-science-copy > p:not(.about-kicker) {
+    margin: 0 0 1rem;
+    max-width: 34rem;
+    font-size: 18px;
+    line-height: 1.5;
+    color: rgba(21, 42, 81, 0.8);
+  }
+
+  .about-science-btn {
+    margin-top: 0.75rem;
+    background: #e3e084;
+    color: #152a51;
+  }
+
+  .about-science-btn:hover {
+    background: #d8d56f;
+    transform: scale(0.9);
+  }
+
+  .about-promise {
+    color: #fff;
+    background: linear-gradient(352deg, #445a7d, #6b80a1);
+  }
+
+  .about-promise-track {
+    min-height: 135rem;
+  }
+
+  .about-promise-sticky {
+    position: sticky;
+    top: 11rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding-top: 9rem;
+    padding-bottom: 9rem;
+  }
+
+  .about-promise-row {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .about-promise-row.is-lower {
+    margin-top: 2.1rem;
+  }
+
+  .about-promise-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: max-content;
+    max-width: 100%;
+    padding: 4px 24px 4px 4px;
+    border-radius: 162px;
+    background: rgba(242, 238, 255, 0.1);
+    transform-origin: center;
+  }
+
+  .about-promise-pill.is-end {
+    margin-left: auto;
+  }
+
+  .about-promise-pill img {
+    width: 59px;
+    height: 59px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .about-promise-pill p {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .about-promise-head {
+    width: min(39rem, 100%);
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .about-promise-head .about-kicker {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .about-promise h2 {
+    margin-bottom: 0;
+    color: #fff;
+  }
+
+  @media (max-width: 991px) {
+    .about-hero {
+      height: 100svh;
+      min-height: 640px;
+    }
+
+    .about-hero-photo {
+      object-position: 50% 50%;
+    }
+
+    .about-hero-main {
+      align-items: flex-start;
+      padding-top: 5rem;
+    }
+
+    .about-hero h1 {
+      font-size: 52px;
+    }
+
+    .about-science h2,
+    .about-promise h2 {
+      font-size: 40px;
+    }
+
+    .about-hero-btn:hover,
+    .about-science-btn:hover {
+      transform: none;
+    }
+
+    .about-science-grid {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .about-science-visual {
+      min-height: 28rem;
+    }
+
+    .about-science-copy {
+      padding: 5rem 3rem 4.5rem;
+    }
+
+    .about-promise-track {
+      height: 105rem;
+    }
+
+    .about-promise-sticky {
+      top: 7.5rem;
+      padding: 1.5rem 0 3rem;
+    }
+
+    .about-promise-pill.is-end {
+      margin-left: 2.5rem;
+    }
+
+    .about-promise-pill p {
+      font-size: 18px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .about-trust-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 1rem;
+      z-index: 4;
+      display: flex;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+
+    .about-trust-wrap .about-trust + .about-trust {
+      display: flex;
+    }
+
+    .about-trust {
+      display: flex;
+      width: max-content;
+      gap: 0;
+      padding: 0;
+      animation: about-marquee 22s linear infinite;
+    }
+
+    .about-trust li {
+      padding: 0 1.15rem;
+      white-space: nowrap;
+    }
+
+    .about-hero h1 {
+      font-size: 40px;
+    }
+
+    .about-science h2,
+    .about-promise h2 {
+      font-size: 36px;
+    }
+
+    .about-science-visual {
+      min-height: 37rem;
+    }
+
+    .about-science-copy {
+      padding: 4rem 1.25rem 4rem;
+    }
+
+    .about-promise-pill img {
+      width: 40px;
+      height: 40px;
+    }
+
+    .about-promise-pill.is-end {
+      margin-left: 1.75rem;
+    }
+  }
+
+  @keyframes about-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-trust {
+      animation: none;
+    }
+  }
+</style>

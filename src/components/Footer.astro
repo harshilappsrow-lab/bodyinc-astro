@@ -206,11 +206,23 @@ const legal = [
     color: #111B2D;
   }
 
+  .section.footer .footer-mail-link {
+    transition: color 0.3s;
+  }
+
   .section.footer .footer-mail-link:hover,
-  .section.footer .social-icon-wrap:hover,
+  .section.footer .footer-mail-link:focus-visible {
+    color: #2f4b7c;
+  }
+
   .section.footer .links-wrap:hover,
   .section.footer .links-wrap:hover .footer-text-link {
     color: #111B2D;
+  }
+
+  .section.footer .social-icon-wrap:hover,
+  .section.footer .social-icon-wrap:focus-visible {
+    color: #2f4b7c;
   }
 
   .section.footer .text-size-small,
