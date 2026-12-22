@@ -7,11 +7,13 @@ import PerformanceSpotlight from "../components/PerformanceSpotlight.astro";
 import SimpleProcess from "../components/SimpleProcess.astro";
 import PersonalizedAroundYou from "../components/PersonalizedAroundYou.astro";
 import TestimonialsSection from "../components/TestimonialsSection.astro";
-import TreatmentPaths from "../components/TreatmentPaths.astro";
+// Product slider kept for later. Uncomment this import and the two TreatmentPaths lines to restore it.
+// import TreatmentPaths from "../components/TreatmentPaths.astro";
 import LongevitySpotlight from "../components/LongevitySpotlight.astro";
 import RejuvenationSpotlight from "../components/RejuvenationSpotlight.astro";
 import SexualWellnessSpotlight from "../components/SexualWellnessSpotlight.astro";
 import InsightsSection from "../components/InsightsSection.astro";
+import CareQuoteSection from "../components/CareQuoteSection.astro";
 ---
 
 <Layout currentPath="/">
@@ -20,11 +22,13 @@ import InsightsSection from "../components/InsightsSection.astro";
   <WeightLossSpotlight />
   <TestimonialsSection />
   <PerformanceSpotlight />
-  <TreatmentPaths id="what-we-treat" />
+  {/* <TreatmentPaths id="what-we-treat" /> */}
+  <CareQuoteSection id="what-we-treat" />
   <LongevitySpotlight />
   <SimpleProcess />
   <RejuvenationSpotlight />
-  <TreatmentPaths />
+  {/* <TreatmentPaths /> */}
+  <CareQuoteSection text="Connect with a licensed provider and discover a personalized treatment plan designed around your goals." />
   <SexualWellnessSpotlight />
   <PersonalizedAroundYou />
   <InsightsSection />

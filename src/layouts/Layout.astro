@@ -9,6 +9,9 @@ interface Props {
   description?: string;
   currentPath?: string;
   preloadImage?: string;
+  preloadSrcset?: string;
+  preloadSizes?: string;
+  preloadImage2?: string;
 }
 
 const {
@@ -16,6 +19,9 @@ const {
   description = "Personalized online care for weight management, skin, longevity, performance, recovery and sexual wellness with licensed provider guidance.",
   currentPath = "/",
   preloadImage,
+  preloadSrcset,
+  preloadSizes,
+  preloadImage2,
 } = Astro.props;
 ---
 
@@ -35,7 +41,17 @@ const {
       type="font/woff2"
       crossorigin
     />
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
+    {preloadImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={preloadImage}
+        imagesrcset={preloadSrcset}
+        imagesizes={preloadSizes}
+        fetchpriority="high"
+      />
+    )}
+    {preloadImage2 && <link rel="preload" as="image" href={preloadImage2} fetchpriority="high" />}
 
     <link
       href="/images/favicon.png"

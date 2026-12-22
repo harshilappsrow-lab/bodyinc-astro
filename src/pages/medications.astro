@@ -1,0 +1,876 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PersonalizedAroundYou from "../components/PersonalizedAroundYou.astro";
+import { getCategories, getTreatments } from "../lib/webflow";
+import { localBlogImage } from "../lib/blogImage";
+
+const [treatments, categories] = await Promise.all([getTreatments(), getCategories()]);
+const categoryNameById = new Map(categories.map((cat) => [cat.id, cat.fieldData?.name || "Wellness"]));
+
+const products = await Promise.all(
+  treatments.map(async (item) => {
+    const fd = item.fieldData || {};
+    const catId = Array.isArray(fd["treatment-category-2"]) ? fd["treatment-category-2"][0] : "";
+    const remote = fd["medicine-img"]?.url || "";
+    return {
+      name: fd.name || "Treatment",
+      category: (catId && categoryNameById.get(catId)) || "Wellness",
+      image: remote ? await localBlogImage(remote, 480) : "/images/product01.png",
+      alt: fd["medicine-img"]?.alt || fd.name || "Treatment",
+      price: fd.pricing || "",
+      summary: fd.summary || "",
+    };
+  })
+);
+
+const filters = [...new Set(products.map((product) => product.category))];
+
+const faqs = [
+  {
+    q: "How does Body Inc. create a personalized treatment plan?",
+    a: "Every care plan begins with a comprehensive health assessment, allowing our providers to recommend treatments based on your unique needs and goals.",
+  },
+  {
+    q: "Who is eligible for treatment?",
+    a: "Our providers evaluate your medical history and health goals to determine whether a treatment is safe and appropriate for you.",
+  },
+  {
+    q: "Can my treatment plan change over time?",
+    a: "Yes. As your progress and goals evolve, your provider can adjust medications and recommendations to ensure optimal results.",
+  },
+  {
+    q: "How long does it take to receive my medication?",
+    a: "Once approved by your provider, your prescription is prepared by a licensed pharmacy and shipped directly to your doorstep.",
+  },
+  {
+    q: "Will I receive ongoing support?",
+    a: "Absolutely. Your care includes continuous provider guidance, progress monitoring, and treatment adjustments whenever needed.",
+  },
+  {
+    q: "What types of treatments does Body Inc. offer?",
+    a: "We provide personalized treatments for weight management, hormone health, longevity, hair restoration, sexual wellness, skin health, and more.",
+  },
+];
+---
+
+<Layout
+  currentPath="/medications"
+  title="Prescription Medications & Treatment Plans | Body Inc."
+  description="From GLP-1 to longevity support, every Body Inc treatment is prescribed by a licensed provider and compounded through a licensed 503A pharmacy."
+  preloadImage="/images/medication-model-480.webp"
+  preloadSrcset="/images/medication-model-480.webp 480w, /images/medication-model.webp 699w"
+  preloadSizes="(max-width: 991px) 100vw, 640px"
+  preloadImage2="/images/medication-hero-bg.webp"
+>
+  <section class="med-hero">
+    <img
+      class="med-hero-photo"
+      src="/images/medication-model-480.webp"
+      srcset="/images/medication-model-480.webp 480w, /images/medication-model.webp 699w"
+      sizes="(max-width: 991px) 100vw, 640px"
+      alt="Smiling woman with curly hair wearing a blue sweater, looking at her smartphone."
+      width="640"
+      height="1080"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="med-hero-fade" aria-hidden="true">
+      <div></div>
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+    <div class="padding-global med-hero-main">
+      <div class="container-large">
+        <div class="med-hero-copy">
+          <h1>Care made to help you thrive.</h1>
+          <p>
+            From GLP-1 to Longevity Support every Treatment is Prescribed by a Licensed Provider and compounded through a Licensed 503A Pharmacy, Tailored to Help You Thrive.
+          </p>
+          <a class="med-hero-btn" href="https://patient.bodyinc.com/onboarding/goal">Start your journey</a>
+        </div>
+      </div>
+    </div>
+    <div class="med-trust-wrap">
+      <ul class="med-trust">
+        <li>Licensed Providers</li>
+        <li>Licensed 503A Pharmacy</li>
+        <li>Personalized Plans</li>
+        <li>★★★★★ 4.8 Rating</li>
+        <li>Zero Hidden Fees</li>
+      </ul>
+      <ul class="med-trust" aria-hidden="true">
+        <li>Licensed Providers</li>
+        <li>Licensed 503A Pharmacy</li>
+        <li>Personalized Plans</li>
+        <li>★★★★★ 4.8 Rating</li>
+        <li>Zero Hidden Fees</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="med-catalog">
+    <div class="padding-global">
+      <div class="container-large">
+        <div class="med-catalog-intro">
+          <p class="med-kicker">Our treatments</p>
+          <h2>Find your treatment</h2>
+        </div>
+        <div class="med-toolbar">
+          <label class="med-search">
+            <span class="sr-only">Search treatments</span>
+            <input type="search" placeholder="Search treatments..." data-med-search />
+          </label>
+          <div class="med-filters" role="group" aria-label="Filter treatments">
+            <button type="button" class="is-active" data-med-filter="all">All</button>
+            {filters.map((name) => <button type="button" data-med-filter={name}>{name}</button>)}
+          </div>
+        </div>
+        <div class="med-grid">
+          {
+            products.map((product) => (
+              <article
+                class="med-card"
+                data-med
+                data-name={product.name.toLowerCase()}
+                data-cat={product.category}
+              >
+                <div class="med-card-visual">
+                  <span class="med-pill"><span aria-hidden="true">›</span> {product.category}</span>
+                  <img src={product.image} alt={product.alt} width="320" height="240" loading="lazy" decoding="async" />
+                  <div class="med-features">
+                    <span>Free membership</span>
+                    <span>No hidden charges</span>
+                    <span>Free provider consultation</span>
+                  </div>
+                </div>
+                <div class="med-card-copy">
+                  <h3>{product.name}</h3>
+                  {product.price && (
+                    <p class="med-price">
+                      As low as <strong>{product.price}</strong>
+                    </p>
+                  )}
+                  {product.summary && <p class="med-summary">{product.summary}</p>}
+                  <a href="https://patient.bodyinc.com/onboarding/goal">Check eligibility</a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <p class="med-empty" data-med-empty hidden>No treatments match that search.</p>
+        <p class="med-note">
+          Prescription medications require a written prescription from a licensed provider. Speak with a provider to determine if a prescription medication is appropriate for you. Compounded medications are not approved or evaluated by the FDA for safety, effectiveness, or quality. Medications and diagnostic services not included in membership subscription.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="med-faq">
+    <div class="padding-global">
+      <div class="container-large med-faq-grid">
+        <div class="med-faq-intro">
+          <p class="med-kicker">FAQ</p>
+          <h2>Know before you start</h2>
+        </div>
+        <div class="med-faq-list">
+          {
+            faqs.map((item, index) => (
+              <div class:list={["med-faq-item", { "is-open": index === 0 }]}>
+                <button type="button" class="med-faq-q" aria-expanded={index === 0 ? "true" : "false"}>
+                  {item.q}
+                  <span aria-hidden="true" />
+                </button>
+                <div class="med-faq-a">
+                  <p>{item.a}</p>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <PersonalizedAroundYou />
+</Layout>
+
+<script>
+  const search = document.querySelector("[data-med-search]") as HTMLInputElement | null;
+  const cards = Array.from(document.querySelectorAll("[data-med]")) as HTMLElement[];
+  const buttons = Array.from(document.querySelectorAll("[data-med-filter]")) as HTMLButtonElement[];
+  const empty = document.querySelector("[data-med-empty]") as HTMLElement | null;
+  let category = "all";
+
+  const apply = () => {
+    const query = (search?.value || "").trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const matchesCategory = category === "all" || card.dataset.cat === category;
+      const matchesQuery = !query || (card.dataset.name || "").includes(query);
+      const visible = matchesCategory && matchesQuery;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+    if (empty) empty.hidden = shown > 0;
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      category = button.dataset.medFilter || "all";
+      buttons.forEach((item) => item.classList.toggle("is-active", item === button));
+      apply();
+    });
+  });
+  search?.addEventListener("input", apply);
+
+  document.querySelectorAll(".med-faq-item").forEach((item) => {
+    const button = item.querySelector(".med-faq-q");
+    const panel = item.querySelector(".med-faq-a") as HTMLElement | null;
+    button?.addEventListener("click", () => {
+      const willOpen = !item.classList.contains("is-open");
+      document.querySelectorAll(".med-faq-item").forEach((other) => {
+        other.classList.remove("is-open");
+        const otherPanel = other.querySelector(".med-faq-a") as HTMLElement | null;
+        if (otherPanel) otherPanel.style.maxHeight = "0px";
+        const otherButton = other.querySelector(".med-faq-q");
+        otherButton?.setAttribute("aria-expanded", "false");
+      });
+      if (willOpen && panel) {
+        item.classList.add("is-open");
+        panel.style.maxHeight = `${panel.scrollHeight}px`;
+        button.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+  document.querySelectorAll(".med-faq-item.is-open .med-faq-a").forEach((panel) => {
+    const node = panel as HTMLElement;
+    node.style.maxHeight = `${node.scrollHeight}px`;
+  });
+</script>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .med-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 640px;
+    color: #fff;
+    background: #145e5c url("/images/medication-hero-bg.webp") center / cover no-repeat;
+    overflow: hidden;
+  }
+
+  .med-hero-photo {
+    position: absolute;
+    top: 0;
+    right: max(0px, calc((100vw - 80rem) / 2));
+    width: min(640px, 46vw);
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .med-hero-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    height: 184px;
+    pointer-events: none;
+  }
+
+  .med-hero-fade div {
+    position: absolute;
+    inset: 0;
+  }
+
+  .med-hero-fade div:nth-child(1) {
+    backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(transparent 0%, rgba(255, 255, 255, 0.75) 55%, #fff 100%);
+    mask-image: linear-gradient(transparent 0%, rgba(255, 255, 255, 0.75) 55%, #fff 100%);
+  }
+
+  .med-hero-fade div:nth-child(2) {
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(transparent 18%, rgba(255, 255, 255, 0.82) 70%, #fff 100%);
+    mask-image: linear-gradient(transparent 18%, rgba(255, 255, 255, 0.82) 70%, #fff 100%);
+  }
+
+  .med-hero-fade div:nth-child(3) {
+    backdrop-filter: blur(20px);
+    -webkit-mask-image: linear-gradient(transparent 42%, rgba(255, 255, 255, 0.9) 82%, #fff 100%);
+    mask-image: linear-gradient(transparent 42%, rgba(255, 255, 255, 0.9) 82%, #fff 100%);
+  }
+
+  .med-hero-fade div:nth-child(4) {
+    backdrop-filter: blur(30px);
+    -webkit-mask-image: linear-gradient(transparent 68%, #fff 100%);
+    mask-image: linear-gradient(transparent 68%, #fff 100%);
+  }
+
+  .med-hero-main {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-top: 6.5rem;
+  }
+
+  .med-hero-copy {
+    max-width: 34rem;
+  }
+
+  .med-hero h1 {
+    margin: 0 0 1rem;
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .med-hero p {
+    margin: 0 0 1.5rem;
+    max-width: 28rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .med-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #296667;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.85rem 1.4rem;
+    font-weight: 600;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .med-hero-btn:hover {
+    background: #e8eeed;
+    transform: scale(0.9);
+  }
+
+  .med-card a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #111b2d;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.85rem 1.4rem;
+    font-weight: 600;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+  }
+
+  .med-card a:hover {
+    background: #1e3b70;
+    transform: scale(0.9);
+  }
+
+  .med-trust-wrap {
+    position: relative;
+    z-index: 3;
+  }
+
+  .med-trust-wrap .med-trust + .med-trust {
+    display: none;
+  }
+
+  .med-trust {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0 8vw 1.75rem;
+    list-style: none;
+  }
+
+  .med-trust li {
+    text-align: center;
+    font-size: 0.95rem;
+  }
+
+  .med-catalog,
+  .med-faq {
+    background: #fff;
+    color: #152a51;
+    padding: 5.5rem 0;
+    overflow-x: clip;
+  }
+
+  .med-catalog-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+    margin-bottom: 3rem;
+  }
+
+  .med-kicker {
+    margin: 0;
+    width: max-content;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid rgba(21, 42, 81, 0.12);
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #152a51;
+  }
+
+  .med-catalog h2,
+  .med-faq h2 {
+    margin: 0;
+    color: #152a51;
+    font-size: 52px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .med-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .med-search {
+    position: relative;
+  }
+
+  .med-search input {
+    width: 16rem;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.75rem 1rem 0.75rem 2.4rem;
+    font: inherit;
+    color: #152a51;
+    background: #eef2f1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23627484' stroke-width='1.6' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5' stroke-linecap='round'/%3E%3C/svg%3E") 0.9rem 50% no-repeat;
+  }
+
+  .med-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .med-filters button {
+    border: 1px solid rgba(21, 42, 81, 0.16);
+    background: #fff;
+    color: #152a51;
+    border-radius: 999px;
+    padding: 0.65rem 1rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .med-filters button.is-active {
+    background: #111b2d;
+    color: #fff;
+    border-color: #111b2d;
+  }
+
+  .med-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .med-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    background: transparent;
+  }
+
+  .med-card-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 22rem;
+    padding: 1rem 1rem 1.1rem;
+    border-radius: 1.4rem;
+    background: #e8eeed;
+  }
+
+  .med-card-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0 0.15rem;
+  }
+
+  .med-card[hidden] {
+    display: none;
+  }
+
+  .med-pill {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #fff;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .med-card img {
+    width: auto;
+    max-width: 70%;
+    height: 220px;
+    object-fit: contain;
+    margin: auto;
+  }
+
+  .med-features {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .med-card:hover .med-features,
+  .med-card:focus-within .med-features {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .med-features span {
+    background: #fff;
+    color: #111b2d;
+    border-radius: 999px;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .med-card h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  .med-price,
+  .med-summary,
+  .med-note,
+  .med-empty {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .med-price strong {
+    font-size: 1.15rem;
+  }
+
+  .med-summary {
+    color: rgba(21, 42, 81, 0.75);
+    flex: 1;
+  }
+
+  .med-card a {
+    margin-top: 0.4rem;
+    align-self: flex-start;
+  }
+
+  .med-note,
+  .med-empty {
+    margin-top: 1.5rem;
+    max-width: 62rem;
+    font-size: 0.85rem;
+    color: rgba(21, 42, 81, 0.7);
+  }
+
+  .med-faq-grid {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.7fr) minmax(0, 1.3fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .med-faq-intro {
+    max-width: 20rem;
+  }
+
+  .med-faq-intro .med-kicker {
+    margin-bottom: 1rem;
+  }
+
+  .med-faq h2 {
+    margin: 0;
+  }
+
+  .med-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .med-faq-item {
+    border: 1px solid rgba(21, 42, 81, 0.12);
+    border-radius: 1.15rem;
+    background: #fff;
+    padding: 0 1.15rem;
+  }
+
+  .med-faq-item.is-open {
+    background: #e8eeed;
+    border-color: transparent;
+  }
+
+  .med-faq-q {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    border: 0;
+    background: transparent;
+    color: #152a51;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .med-faq-q span {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+  }
+
+  .med-faq-q span::before,
+  .med-faq-q span::after {
+    content: "";
+    position: absolute;
+    background: #152a51;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    height: 1.5px;
+  }
+
+  .med-faq-q span::after {
+    transform: rotate(90deg);
+  }
+
+  .med-faq-item.is-open .med-faq-q span::after {
+    transform: rotate(0deg);
+  }
+
+  .med-faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+
+  .med-faq-a p {
+    margin: 0 0 1rem;
+    color: rgba(21, 42, 81, 0.72);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 991px) {
+    .med-hero {
+      height: auto;
+      min-height: 100svh;
+    }
+
+    .med-hero {
+      height: 100svh;
+      min-height: 640px;
+    }
+
+    .med-hero-photo {
+      position: absolute;
+      left: 50%;
+      right: auto;
+      bottom: 0;
+      top: auto;
+      z-index: 1;
+      width: auto;
+      max-width: 100%;
+      height: 78%;
+      margin: 0;
+      transform: translateX(-50%);
+      object-fit: contain;
+      object-position: center bottom;
+    }
+
+    .med-hero-main {
+      position: relative;
+      z-index: 3;
+      align-items: flex-start;
+      padding-top: 5rem;
+      flex: 1;
+    }
+
+    .med-hero-copy {
+      padding-bottom: 0;
+    }
+
+    .med-hero-btn:hover,
+    .med-card a:hover {
+      transform: none;
+    }
+
+    .med-hero h1,
+    .med-catalog h2,
+    .med-faq h2 {
+      font-size: 40px;
+    }
+
+    .med-hero-copy {
+      padding-bottom: 1.5rem;
+    }
+
+    .med-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .med-trust {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .med-faq-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .med-faq-intro {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+
+    .med-catalog {
+      padding-bottom: 0rem;
+    }
+    
+    .med-toolbar {
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .med-search,
+    .med-search input {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .med-filters {
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding-bottom: 0.65rem;
+      scrollbar-width: thin;
+      scrollbar-color: #9aa3ad transparent;
+    }
+
+    .med-filters::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .med-filters::-webkit-scrollbar-thumb {
+      background: #9aa3ad;
+      border-radius: 999px;
+    }
+
+    .med-filters button {
+      flex: 0 0 auto;
+    }
+
+    .med-trust-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 1rem;
+      z-index: 4;
+      display: flex;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+
+    .med-trust-wrap .med-trust + .med-trust {
+      display: flex;
+    }
+
+    .med-trust {
+      display: flex;
+      width: max-content;
+      gap: 0;
+      padding: 0;
+      animation: med-marquee 22s linear infinite;
+    }
+
+    .med-trust li {
+      padding: 0 1.15rem;
+      white-space: nowrap;
+    }
+  }
+
+  @keyframes med-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+
+  @media (max-width: 640px) {
+    .med-hero h1,
+    .med-catalog h2,
+    .med-faq h2 {
+      font-size: 32px;
+    }
+
+    .med-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .med-hero-btn:hover,
+    .med-card a:hover {
+      transform: none;
+    }
+  }
+</style>

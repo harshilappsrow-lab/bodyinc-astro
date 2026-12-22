@@ -1,0 +1,47 @@
+---
+interface Props {
+  text?: string;
+  id?: string;
+}
+
+const {
+  text = "Personalized treatments guided by licensed providers, tailored to your health goals and conveniently delivered to your door.",
+  id,
+} = Astro.props;
+---
+
+<section id={id} class="care-quote-section">
+  <div class="padding-global">
+    <div class="container-large">
+      <blockquote class="care-quote-text">
+        {text}
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<style>
+  .care-quote-section {
+    background-color: #ffffff;
+    padding-top: 5.5rem;
+    padding-bottom: 5.5rem;
+  }
+
+  .care-quote-text {
+    max-width: 62rem;
+    margin: 0 auto;
+    color: #111b2d;
+    font-size: clamp(1.75rem, 3.4vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  @media (max-width: 767px) {
+    .care-quote-section {
+      padding-top: 3.5rem;
+      padding-bottom: 3.5rem;
+    }
+  }
+</style>

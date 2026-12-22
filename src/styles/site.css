@@ -1703,7 +1703,7 @@ label {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 10px 16px;
+  padding: 10px 44px;
   text-align: center;
   color: #ffffff;
   background-color: #b8684b;
@@ -1722,9 +1722,22 @@ label {
   text-align: center;
 }
 
-.offer-strip-text span {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.top-header-strip-wrap .top-bar-wrap {
+  top: 50%;
+  right: 8px;
+  bottom: auto;
+  transform: translateY(-50%);
+  color: #ffffff;
+}
+
+.top-header-strip-wrap .icon-wrap {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .top-header-strip-wrap.is-hidden {
@@ -2981,9 +2994,17 @@ label {
     grid-row-gap: 0rem;
   }
 
+  .top-header-strip-wrap .top-bar-wrap {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
   .top-header-strip-wrap {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 40px;
+    padding-right: 40px;
   }
 
   .progress-fill {

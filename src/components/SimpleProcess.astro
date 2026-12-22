@@ -93,13 +93,13 @@ const check = `<svg width="100%" height="100%" viewBox="0 0 38 38" fill="none" x
                   <div class="tab-main-img-wrap second">
                     <div class="tab-img-wrap">
                       <img
-                        alt="Clear vial labeled Compounded GLP-1 multiple dose vial with blue cap, two blurred vials behind it."
-                        src="/images/Glp-1_1Glp-1.webp"
+                        alt="Semaglutide vial with a Select badge, and two blurred vials behind it."
+                        src="/images/second-phase.webp"
                         loading="lazy"
                         class="max-width-full"
                       />
                     </div>
-                    <div class="img-content-flex second">
+                    <div class="img-content-flex second is-in-image">
                       <div class="img-content-text">
                         <div class="svg-circle-wrap">
                           <div class="svg-code is w-embed" set:html={check} />
@@ -271,6 +271,25 @@ const check = `<svg width="100%" height="100%" viewBox="0 0 38 38" fill="none" x
 </div>
 
 <style is:global>
+  .img-content-flex.second.is-in-image {
+    display: none;
+  }
+
+  .tab-main-img-wrap.second {
+    padding: 0;
+  }
+
+  .tab-main-img-wrap.second .tab-img-wrap {
+    width: 100%;
+    height: 100%;
+  }
+
+  .tab-main-img-wrap.second .tab-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   .goale-sticker-text {
     animation: rotateText 20s linear infinite;
     transform-origin: center;
