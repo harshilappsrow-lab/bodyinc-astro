@@ -1197,6 +1197,7 @@ label {
   height: 92px;
   display: flex;
   position: absolute;
+  padding: 7px;
 }
 
 .goal-head-wrap {
